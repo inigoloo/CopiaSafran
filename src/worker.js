@@ -3,7 +3,7 @@
 // /api/edit   POST -> records one change. Nothing is ever updated or deleted:
 //                     undo and restore are new records, so the full history is kept.
 // Everything else is served from ./public (static assets).
-const KINDS = new Set(["cell", "row", "clause"]);
+const KINDS = new Set(["cell", "row", "clause", "thread", "reply"]);
 const NS = { "Cache-Control": "no-store" };
 const bad = (msg, status = 400) => new Response(msg, { status, headers: NS });
 

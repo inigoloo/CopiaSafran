@@ -447,6 +447,50 @@ table.kt.conv td.ed:focus-visible{outline:2px solid var(--orange);outline-offset
 #hdraw .hv s{color:var(--ink3)}
 @media (prefers-reduced-motion:reduce){#hdraw{transition:none}}
 @media (max-width:720px){.ebar{width:100%;margin-left:0}.tabs .wrap{flex-wrap:wrap}}
+/* ---------- copies: Mace rows, how-to, comments forum ---------- */
+table.kt.conv tr.p-c .who2 i{background:#6B4FA0}
+table.kt.conv tr.p-c th{background:#F3EFF9}
+table.kt.conv tr.p-c td{background:#FBF9FD}
+.howto{background:#fff;border:1px solid var(--line);border-left:4px solid #6B4FA0;border-radius:6px;padding:16px 22px;margin:22px 0 6px}
+.howto h2{font-size:16px;color:var(--navy);margin:0 0 8px}
+.howto ol{margin:0;padding-left:20px}.howto li{margin:4px 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.howto p{margin:8px 0 0;font-size:12.5px;color:var(--ink3)}
+.cbadge{display:inline-block;min-width:18px;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--orange);color:#fff;font-size:11px;line-height:16px;text-align:center}
+.cbadge:empty{display:none}
+.fhead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:26px 0 12px}
+.fhead h2{margin:0;font-size:20px;color:var(--navy)}.fhead p{margin:4px 0 0;color:var(--ink3);font-size:13px}
+.fhead .eb{margin-left:auto}
+.fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.fpill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer}
+.fpill.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fsrch{flex:1;min-width:200px;max-width:340px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px}
+.fshow{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:5px;margin-left:auto}
+.fnew,.thr{background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:10px}
+.fnew{padding:16px 18px;border-top:3px solid #6B4FA0}
+.fnew label,.rbox label{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-top:10px}
+.fnew input,.fnew select,.fnew textarea,.rbox textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;box-sizing:border-box}
+.fnew textarea,.rbox textarea{min-height:80px;resize:vertical;line-height:1.45}
+.thr>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:13px 18px}
+.thr>summary::-webkit-details-marker{display:none}
+.thr .tt{font-weight:700;color:var(--navy);font-size:14.5px}
+.thr .tm{grid-column:1;font-size:12px;color:var(--ink3);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.thr .ts{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:8px}
+.tchip{background:var(--lite);border:0;border-radius:3px;padding:1px 7px;font-size:11.5px;font-weight:700;color:var(--navy);cursor:pointer}
+.tchip:hover{background:var(--orange-bg);color:var(--orange)}
+.sb{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px}
+.sb.o{background:var(--orange-bg);color:var(--orange)}.sb.r{background:#E3F3EA;color:#1E7B4F}
+.nrep{font-size:12px;color:var(--ink3)}
+.thr.hid{opacity:.55}
+.tbody{border-top:1px solid var(--line);padding:4px 18px 16px}
+.msg{padding:12px 0;border-bottom:1px solid var(--line)}
+.msg .mh{font-size:12px;color:var(--ink3);margin-bottom:4px}.msg .mh b{color:var(--ink);font-size:12.5px}
+.msg .mb{white-space:pre-wrap;line-height:1.5;font-size:13.5px}
+.msg.first{border-left:3px solid #6B4FA0;padding-left:12px}
+.msg.hid .mb{color:var(--ink3);font-style:italic}
+.msg .lnk{margin-left:8px}
+.tact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.rbox{margin-top:10px}
+.fempty{background:#fff;border:1px dashed var(--line);border-radius:6px;padding:22px;text-align:center;color:var(--ink3)}
 </style>
 </head>
 <body>
@@ -459,8 +503,8 @@ table.kt.conv td.ed:focus-visible{outline:2px solid var(--orange);outline-offset
 </div></header>
 
 <nav class="tabs"><div class="wrap">
-  <button class="tab on" data-v="summary">Executive summary</button>
-  <button class="tab" data-v="overview">Overview</button>
+  <button class="tab on" data-v="overview">Overview</button>
+  <button class="tab" data-v="comments">Comments<span class="cbadge" id="cbadge"></span></button>
 </div></nav>
 
 <main class="wrap">
@@ -474,8 +518,18 @@ table.kt.conv td.ed:focus-visible{outline:2px solid var(--orange);outline-offset
     <div class="trk" id="track"></div>
   </div>
 </section>
-<div id="view-summary"></div>
-<div id="view-overview" hidden>
+<div id="view-summary" hidden></div>
+<div id="view-overview">
+  <section class="howto" aria-label="How to comment">
+    <h2>How to add your comments</h2>
+    <ol>
+      <li><b>Edit mode.</b> Click <b>Edit mode</b> (top right) and enter your name. Everything you add is saved for everyone with this link, with your name and the date.</li>
+      <li><b>Comment on a key term.</b> In <b>Topic by topic</b> below, open a topic, click <b>+ Add row</b> under its table and choose <b>Mace comment</b>. Then click each cell to write your comment.</li>
+      <li><b>General questions.</b> Use the <b>Comments</b> tab to start a thread or reply to one. You can link a thread to a topic, and anyone can mark it as resolved.</li>
+    </ol>
+    <p>Every change can be undone: use <b>Undo my last change</b>, the history of each cell, or <b>Change history</b>.</p>
+  </section>
+
 
   <section>
     <h2 class="sec">Alignment by priority</h2>
@@ -524,6 +578,7 @@ table.kt.conv td.ed:focus-visible{outline:2px solid var(--orange);outline-offset
 </div>
 
 <div id="view-bidder" hidden></div>
+<div id="view-comments" hidden></div>
 </main>
 
 <footer><div class="wrap"><span class="brand-f"><b>IAG</b> Transform · Procurement Analytics</span><span>Confidential – Subject to contract</span></div></footer>
@@ -545,7 +600,7 @@ const ST = [
 const byK=Object.fromEntries(ST.map(s=>[s.k,s]));
 const W0={Critical:3,Medium:2,Low:1}; let W={...W0};
 const base=DATA.map(t=>({m:t.mst,s:t.sst})); let cur=base.map(b=>({...b}));
-let view="summary", filt="all", incB=false, selIdx=1, bf={prio:"all",open:false,b:true}, openCards=new Set();
+let view="overview", filt="all", incB=false, selIdx=1, bf={prio:"all",open:false,b:true}, openCards=new Set();
 const NAME={m:"Safran",s:"Bidder B"}, COL={m:"var(--mds)",s:"var(--saf)"};
 const pct=v=>v==null||isNaN(v)?"–":Math.round(v*100)+"%";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -783,12 +838,13 @@ function renderBidder(){
 }
 
 /* ---------- wiring ---------- */
-function all(){renderHero();renderPcards();renderRows();renderSummary(); if(view==="m"||view==="s") renderBidder()}
+function all(){renderHero();renderPcards();renderRows();renderSummary();renderForum(); if(view==="m"||view==="s") renderBidder()}
 function show(v,keep){
   view=v; document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===v));
   document.getElementById("view-summary").hidden=v!=="summary";
   document.getElementById("view-overview").hidden=v!=="overview";
   document.getElementById("view-bidder").hidden=!(v==="m"||v==="s");
+  document.getElementById("view-comments").hidden=v!=="comments"; document.querySelector("section.board").hidden=v==="comments";
   if(!keep){openCards=new Set(); bf={prio:"all",open:false,b:true}}
   all();
 }
@@ -840,7 +896,7 @@ const ROWS0=[
   {key:"resp",label:"Safran response",party:"m",type:"resp",date:"",base:true},
   {key:"rev",label:"IAG Reviewed Proposal",party:"i",type:"text",date:"25 Nov 2026",base:true,unch:true}
 ];
-const PARTY={m:"Safran",i:"IAG"};
+const PARTY={m:"Safran",i:"IAG",c:"Mace"};
 const RST=[["","No status"],["A","Accepted"],["AC1","Minor conditions"],["AC2","Material conditions"],["CP","Counter-proposal"],["NA","Not accepted"],["ND","Not addressed"]];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let EV=[], online=false, editOn=false, me=store.get("safran_editor")||"", saving=false, lastSync=null;
@@ -866,7 +922,7 @@ function baseCell(x,rk){const m=x.m||{};
   if(rk==="resp") return {t:m.resp||"",st:m.st||""}; if(rk==="rev") return {t:!m.rev||m.rev==="Unchanged"?"":m.rev};
   return null;}
 function rowsFor(t){
-  const added=[...ST8.rows.values()].filter(r=>r.e.topic===t.id).sort((a,b)=>a.first-b.first).map(r=>({...r,type:"resp",base:false,unch:true}));
+  const added=[...ST8.rows.values()].filter(r=>r.e.topic===t.id).sort((a,b)=>a.first-b.first).map(r=>({...r,type:r.type||"resp",base:false,unch:true}));
   return [...ROWS0,...added].filter(r=>!isDel(r));
 }
 function cellVal(t,x,r){const c=ST8.cells.get(tkey("cell",t.id,r.key,x.k)); if(c) return c.v; return r.base?baseCell(x,r.key):(r.type==="resp"?{t:"",st:""}:{t:""});}
@@ -885,6 +941,7 @@ function showVal(v,r){
     const r2=(!v.t||v.t===KST[v.st]||v.t==="Not acceptable"||v.t==="Not addressed")?"":txt(v.t);
     return `<span class="kst s-${v.st}"><i><\/i>${KST[v.st]}<\/span>${r2}`;
   }
+  if(!v.t&&r.party==="c") return '<span class="unch">No comment<\/span>';
   if(!v.t) return r.unch?'<span class="unch">Unchanged<\/span>':'<span class="na">—<\/span>';
   if(v.t==="N/A") return '<span class="na">N/A<\/span>';
   return r.unch?`<span class="newp">${txt(v.t)}<\/span>`:txt(v.t);
@@ -953,7 +1010,7 @@ function place(pop,el){pop.style.display="block"; const r=el.getBoundingClientRe
   let x=Math.min(Math.max(8,r.left),innerWidth-w-8), y=r.bottom+6; if(y+h>innerHeight-8) y=Math.max(8,r.top-h-6);
   pop.style.left=x+"px"; pop.style.top=y+"px"; pop.style.display="";}
 const fmtTs=s=>{const d=new Date(s.replace(" ","T")+(s.endsWith("Z")?"":"Z")); return isNaN(d)?s:d.toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})};
-function vText(v,kind){ if(!v) return "—"; if(kind==="clause") return v.st; if(kind==="row") return isDel(v)?"Row deleted":"Row: "+v.label+(v.date?" ("+v.date+")":"");
+function vText(v,kind){ if(!v) return "—"; if(kind==="thread") return v.hidden?"Thread hidden":(v.resolved?"Resolved: ":"")+v.title; if(kind==="reply") return v.hidden?"Reply hidden":v.body; if(kind==="clause") return v.st; if(kind==="row") return isDel(v)?"Row deleted":"Row: "+v.label+(v.date?" ("+v.date+")":"");
   const s=(v.st?(KST[v.st]||v.st)+(v.t?": ":""):"")+(v.t||""); return s||"Unchanged / empty";}
 function openEditor(td){
   const [tid,rk,k]=td.dataset.ed.split("|"); const t=DATA.find(d=>d.id===tid), x=(KPIS[tid]||[]).find(y=>y.k===k), r=rowsFor(t).find(y=>y.key===rk);
@@ -978,17 +1035,17 @@ function openEditor(td){
 }
 function openAdd(btn){
   const tid=btn.dataset.add, today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-  addpop.innerHTML=`<div class="eh">Add response<span>${esc(tid)} · ${esc(DATA.find(d=>d.id===tid).topic)}<\/span><\/div>
-    <label>Who<select id="aP"><option value="m">Safran response<\/option><option value="i">IAG response<\/option><\/select><\/label>
+  addpop.innerHTML=`<div class="eh">Add row<span>${esc(tid)} · ${esc(DATA.find(d=>d.id===tid).topic)}<\/span><\/div>
+    <label>Who<select id="aP"><option value="m">Safran response<\/option><option value="i">IAG response<\/option><option value="c">Mace comment<\/option><\/select><\/label>
     <label>Date<input id="aD" maxlength="30" value="${esc(today)}"><\/label>
-    <div class="hint">The new row starts empty; then click each cell to set the status and add a comment.<\/div>
+    <div class="hint">The new row starts empty; then click each cell to write in it.<\/div>
     <div class="mact"><button class="eb" id="aC">Cancel<\/button><button class="eb pri" id="aO">Add row<\/button><\/div>`;
   addpop.classList.add("on"); place(addpop,btn);
   const P=addpop.querySelector("#aP"); P.focus();
   addpop.querySelector("#aC").onclick=closePops;
   addpop.onkeydown=e=>{if(e.key==="Escape")closePops()};
   addpop.querySelector("#aO").onclick=async()=>{const rk="r"+Date.now().toString(36); addpop.querySelector("#aO").disabled=true;
-    if(await post({kind:"row",topic:tid,row_key:rk,value:{label:PARTY[P.value]+" response",party:P.value,type:"resp",date:addpop.querySelector("#aD").value.trim(),deleted:false}})) closePops();
+    if(await post({kind:"row",topic:tid,row_key:rk,value:{label:P.value==="c"?"Mace comment":PARTY[P.value]+" response",party:P.value,type:P.value==="c"?"text":"resp",date:addpop.querySelector("#aD").value.trim(),deleted:false}})) closePops();
     else addpop.querySelector("#aO").disabled=false};
 }
 function confirmBox(msg,okTxt,fn){
@@ -1007,11 +1064,13 @@ function prevVal(e){
     return r?baseCell(x,e.row_key):{t:"",...(ST8.rows.get(`${e.topic}|${e.row_key}`)?.type==="resp"?{st:""}:{})}}
   if(e.kind==="clause") return {st:DATA.find(d=>d.id===e.topic).mst};
   if(e.kind==="row"){const v=pv(e.value); delete v.hidden; return {...v,deleted:true}}
+  if(e.kind==="thread"||e.kind==="reply") return {...pv(e.value),hidden:true};
   return null;
 }
-function describe(e){const t=DATA.find(d=>d.id===e.topic); let w=`${e.topic} · ${t?esc(t.topic):""}`;
+function describe(e){const t=DATA.find(d=>d.id===e.topic); let w=`${e.topic} · ${t?esc(t.topic):""}`; if(!t&&(e.kind==="thread"||e.kind==="reply")) w="";
   if(e.kind==="cell"){const r=rowsFor(t).concat([...ST8.rows.values()].filter(y=>y.e.topic===e.topic)).find(y=>y.key===e.row_key); w+=` · <b>${esc(e.col_key)}<\/b> · ${esc(r?r.label:e.row_key)}`}
-  if(e.kind==="clause") w+=" · <b>Clause status<\/b>"; if(e.kind==="row") w+=" · <b>Row<\/b>"; return w}
+  if(e.kind==="clause") w+=" · <b>Clause status<\/b>"; if(e.kind==="row") w+=" · <b>Row<\/b>";
+  if(e.kind==="thread"||e.kind==="reply") w=`<b>Comments<\/b> · ${e.kind==="thread"?"Thread":"Reply"}${t?" · "+esc(t.id):""}`; return w}
 async function revert(e,note){return post({kind:e.kind,topic:e.topic,row_key:e.row_key,col_key:e.col_key,value:prevVal(e),note})}
 function undoMine(){
   const c=EV.filter(e=>e.author===me&&!(e.note||"").startsWith("undo:")&&!ST8.undone.has(e.id)).pop();
@@ -1023,7 +1082,7 @@ function openHist(){
   const list=EV.slice().reverse();
   hdr.innerHTML=`<div class="hh"><b>Change history<\/b><span>${list.length} change${list.length!==1?"s":""}<\/span><button class="eb" id="hX" aria-label="Close">Close<\/button><\/div>
     <div class="hl">${list.length?list.map(e=>`<div class="hi"><div class="hm">${esc(fmtTs(e.ts))} · ${esc(e.author)}${e.note?` <em>${esc(e.note.split(":")[0])}<\/em>`:""}${ST8.undone.has(e.id)?' <em class="ud">undone<\/em>':""}<\/div>
-      <div class="hw">${describe(e)}<\/div><div class="hv">${e.kind==="row"&&(ST8.hist.get(tkey("row",e.topic,e.row_key,""))||[])[0]===e?"Row added: "+esc(pv(e.value).label)+(pv(e.value).date?" ("+esc(pv(e.value).date)+")":""):`<s>${esc(vText(prevVal(e),e.kind))}<\/s> → ${esc(vText(pv(e.value),e.kind))}`}<\/div>
+      <div class="hw">${describe(e)}<\/div><div class="hv">${(e.kind==="thread"||e.kind==="reply")&&(ST8.hist.get(tkey(e.kind,e.topic,e.row_key,e.col_key))||[])[0]===e?(e.kind==="thread"?"New thread: "+esc(pv(e.value).title):"New reply: "+esc(pv(e.value).body)):e.kind==="row"&&(ST8.hist.get(tkey("row",e.topic,e.row_key,""))||[])[0]===e?"Row added: "+esc(pv(e.value).label)+(pv(e.value).date?" ("+esc(pv(e.value).date)+")":""):`<s>${esc(vText(prevVal(e),e.kind))}<\/s> → ${esc(vText(pv(e.value),e.kind))}`}<\/div>
       ${editOn?`<button class="lnk" data-rvh="${e.id}">Revert this change<\/button>`:""}<\/div>`).join(""):'<p class="mute">No changes yet. The page shows the v7 document as published.<\/p>'}<\/div>`;
   hdr.classList.add("on"); hdr.querySelector("#hX").onclick=()=>hdr.classList.remove("on");
   hdr.querySelectorAll("[data-rvh]").forEach(b=>b.onclick=()=>{const e=EV.find(y=>y.id==b.dataset.rvh);
@@ -1042,6 +1101,88 @@ document.addEventListener("keydown",e=>{const td=e.target.closest&&e.target.clos
 setInterval(()=>{if(document.visibilityState==="visible"&&!saving) load()},20000);
 addEventListener("focus",()=>{if(!saving) load()});
 setBar(); load();
+
+const STORE_KEY="safran_editor";
+/* ---------- Comments forum (copies only) ---------- */
+let fFilt="all", fQ="", fShowHid=false, fNewOpen=false; const fOpen=new Set(), fDraft={};
+function forumState(){
+  const T=new Map(), R=new Map();
+  EV.forEach(e=>{const v=pv(e.value); if(v==null) return;
+    if(e.kind==="thread"){const p=T.get(e.row_key); T.set(e.row_key,{...v,id:e.row_key,first:p?p.first:e,last:e})}
+    else if(e.kind==="reply"){const k=e.row_key+"|"+e.col_key, p=R.get(k); R.set(k,{...v,id:e.col_key,thread:e.row_key,first:p?p.first:e,last:e})}});
+  const threads=[...T.values()].map(t=>({...t,replies:[...R.values()].filter(r=>r.thread===t.id).sort((a,b)=>a.first.id-b.first.id)}));
+  threads.forEach(t=>{const ids=[t.last.id,...t.replies.map(r=>r.last.id)]; t.activity=Math.max(...ids)});
+  return threads.sort((a,b)=>b.activity-a.activity);
+}
+function withName(fn){
+  if(me){fn(); return}
+  const m=document.createElement("div"); m.className="mback on"; m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><h3>Your name<\/h3><p>Posts are shown with your name and the date.<\/p>
+    <label>Your name<input id="fnI" maxlength="60" autocomplete="name"><\/label><div class="mact"><button class="eb" id="fnC">Cancel<\/button><button class="eb pri" id="fnO">Continue<\/button><\/div><\/div>`;
+  document.body.appendChild(m); const i=m.querySelector("#fnI"); i.focus();
+  const ok=()=>{const v=i.value.trim(); if(!v){i.classList.add("bad"); i.focus(); return} me=v; store.set(STORE_KEY,v); m.remove(); setBar(); fn()};
+  m.querySelector("#fnO").onclick=ok; m.querySelector("#fnC").onclick=()=>m.remove(); i.onkeydown=e=>{if(e.key==="Enter")ok(); if(e.key==="Escape")m.remove()};
+}
+const topicOpts=sel=>`<option value="T00"${sel==="T00"?" selected":""}>General (no specific topic)<\/option>`+DATA.map(t=>`<option value="${t.id}"${sel===t.id?" selected":""}>${t.id} · ${esc(t.topic)}<\/option>`).join("");
+const nl=s=>esc(s).replace(/\n/g,"<br>");
+function renderForum(){
+  const el=document.getElementById("view-comments"); if(!el) return;
+  const all=forumState(), openN=all.filter(t=>!t.hidden&&!t.resolved).length;
+  const b=document.getElementById("cbadge"); if(b) b.textContent=openN||"";
+  const a=document.activeElement; if(a&&el.contains(a)&&a.matches("input:not([type=checkbox]),textarea,select")) return;
+  const vis=all.filter(t=>(fShowHid||!t.hidden)&&(fFilt==="all"||(fFilt==="open"?!t.resolved:t.resolved))&&
+    (!fQ||(t.title+" "+t.body+" "+t.replies.map(r=>r.body).join(" ")).toLowerCase().includes(fQ.toLowerCase())));
+  const card=t=>{const top=DATA.find(d=>d.id===t.topic), reps=t.replies.filter(r=>fShowHid||!r.hidden);
+    return `<details class="thr${t.hidden?" hid":""}" data-t="${t.id}"${fOpen.has(t.id)?" open":""}><summary>
+      <span class="tt">${esc(t.title)}<\/span>
+      <span class="tm"><span>${esc(t.first.author)} · ${esc(fmtTs(t.first.ts))}<\/span>${top?`<button class="tchip" data-go="${top.id}" title="Open ${esc(top.topic)} in Overview">${top.id} · ${esc(top.topic)}<\/button>`:'<span class="tchip" style="cursor:default">General<\/span>'}<\/span>
+      <span class="ts"><span class="nrep">${reps.filter(r=>!r.hidden).length} repl${reps.filter(r=>!r.hidden).length===1?"y":"ies"}<\/span>${t.hidden?'<span class="sb">Hidden<\/span>':`<span class="sb ${t.resolved?"r":"o"}">${t.resolved?"Resolved":"Open"}<\/span>`}<\/span><\/summary>
+      <div class="tbody">
+        <div class="msg first"><div class="mh"><b>${esc(t.first.author)}<\/b> · ${esc(fmtTs(t.first.ts))}<\/div><div class="mb">${nl(t.body)}<\/div><\/div>
+        ${reps.map(r=>`<div class="msg${r.hidden?" hid":""}"><div class="mh"><b>${esc(r.first.author)}<\/b> · ${esc(fmtTs(r.first.ts))}${r.hidden?` · hidden <button class="lnk" data-rshow="${t.id}|${r.id}">Show again<\/button>`:`<button class="lnk" data-rhide="${t.id}|${r.id}">Hide<\/button>`}<\/div><div class="mb">${r.hidden?"Reply hidden":nl(r.body)}<\/div><\/div>`).join("")}
+        ${t.hidden?"":`<div class="rbox"><label>Reply<textarea data-rt="${t.id}" maxlength="4000" placeholder="Write a reply">${esc(fDraft["r"+t.id]||"")}<\/textarea><\/label><\/div>`}
+        <div class="tact">${t.hidden?`<button class="eb" data-tshow="${t.id}">Show thread again<\/button>`:`<button class="eb pri" data-reply="${t.id}">Post reply<\/button>
+          <button class="eb" data-tres="${t.id}">${t.resolved?"Reopen":"Mark as resolved"}<\/button><button class="eb" data-thide="${t.id}">Hide thread<\/button>`}<\/div>
+      <\/div><\/details>`};
+  el.innerHTML=`<div class="fhead"><div><h2>Comments<\/h2><p>Questions and discussion. Start a thread, link it to a topic if you want, and reply below.<\/p><\/div>
+    <button class="eb pri" id="fNewB">${fNewOpen?"Cancel":"New thread"}<\/button><\/div>
+    ${fNewOpen?`<div class="fnew"><label>Title<input id="fT" maxlength="150" value="${esc(fDraft.t||"")}"><\/label>
+      <label>Related topic<select id="fTp">${topicOpts(fDraft.tp||"T00")}<\/select><\/label>
+      <label>Message<textarea id="fB" maxlength="4000">${esc(fDraft.b||"")}<\/textarea><\/label>
+      <div class="mact"><button class="eb pri" id="fPost">Post thread<\/button><\/div><\/div>`:""}
+    <div class="fbar">${[["all","All"],["open","Open"],["resolved","Resolved"]].map(([k,l])=>`<button class="fpill${fFilt===k?" on":""}" data-ff="${k}">${l}<\/button>`).join("")}
+      <input class="fsrch" id="fQ" type="search" placeholder="Search comments" value="${esc(fQ)}" aria-label="Search comments">
+      <label class="fshow"><input type="checkbox" id="fHid"${fShowHid?" checked":""}> Show hidden<\/label><\/div>
+    ${vis.length?vis.map(card).join(""):`<div class="fempty">${all.length?"No threads match these filters.":"No comments yet. Click <b>New thread<\/b> to start one."}<\/div>`}`;
+  el.querySelectorAll("details.thr").forEach(d=>d.addEventListener("toggle",()=>{d.open?fOpen.add(d.dataset.t):fOpen.delete(d.dataset.t)}));
+}
+function tVal(t,extra){return {title:t.title,body:t.body,topic:t.topic,resolved:!!t.resolved,hidden:!!t.hidden,...extra}}
+function findT(id){return forumState().find(t=>t.id===id)}
+document.addEventListener("input",e=>{const el=e.target;
+  if(el.id==="fT") fDraft.t=el.value; else if(el.id==="fB") fDraft.b=el.value; else if(el.id==="fTp") fDraft.tp=el.value;
+  else if(el.dataset&&el.dataset.rt) fDraft["r"+el.dataset.rt]=el.value;
+  else if(el.id==="fQ"){fQ=el.value.trim(); const p=el.selectionStart; el.blur(); renderForum(); const n=document.getElementById("fQ"); if(n){n.focus(); n.setSelectionRange(p,p)}}});
+document.addEventListener("change",e=>{if(e.target.id==="fTp") fDraft.tp=e.target.value; if(e.target.id==="fHid"){fShowHid=e.target.checked; renderForum()}});
+document.addEventListener("click",async e=>{
+  const g=e.target.closest("[data-go]"); if(g&&document.getElementById("view-comments").contains(g)){e.preventDefault(); e.stopPropagation();
+    const i=DATA.findIndex(d=>d.id===g.dataset.go); show("overview",true); openOv.add(i); renderRows();
+    const d=document.querySelector(`details.tc[data-i="${i}"]`); if(d){d.open=true; d.scrollIntoView({block:"start",behavior:"smooth"})} return}
+  if(!e.target.closest("#view-comments")) return;
+  const t=e.target;
+  if(t.id==="fNewB"){fNewOpen=!fNewOpen; renderForum(); if(fNewOpen) document.getElementById("fT").focus(); return}
+  if(t.dataset.ff){fFilt=t.dataset.ff; renderForum(); return}
+  if(t.id==="fPost"){const ti=(fDraft.t||"").trim(), bo=(fDraft.b||"").trim(); if(!ti||!bo){(document.getElementById(ti?"fB":"fT")).focus(); return}
+    withName(async()=>{t.disabled=true; const id="t"+Date.now().toString(36);
+      if(await post({kind:"thread",topic:fDraft.tp||"T00",row_key:id,value:{title:ti,body:bo,topic:fDraft.tp||"T00",resolved:false,hidden:false}})){delete fDraft.t; delete fDraft.b; delete fDraft.tp; fNewOpen=false; fOpen.add(id); renderForum()} else t.disabled=false}); return}
+  if(t.dataset.reply){const id=t.dataset.reply, bo=(fDraft["r"+id]||"").trim(); if(!bo){const ta=document.querySelector(`textarea[data-rt="${id}"]`); if(ta) ta.focus(); return}
+    withName(async()=>{t.disabled=true; const th=findT(id);
+      if(await post({kind:"reply",topic:th.topic,row_key:id,col_key:"p"+Date.now().toString(36),value:{body:bo,hidden:false}})){delete fDraft["r"+id]; renderForum()} else t.disabled=false}); return}
+  if(t.dataset.tres){const th=findT(t.dataset.tres); withName(()=>post({kind:"thread",topic:th.topic,row_key:th.id,value:tVal(th,{resolved:!th.resolved}),note:th.resolved?"reopen":"resolve"})); return}
+  if(t.dataset.thide){const th=findT(t.dataset.thide); confirmBox(`Hide the thread "${esc(th.title)}"?<br><small>It is not deleted: tick "Show hidden" to see it and show it again.<\/small>`,"Hide thread",()=>withName(()=>post({kind:"thread",topic:th.topic,row_key:th.id,value:tVal(th,{hidden:true}),note:"hide"}))); return}
+  if(t.dataset.tshow){const th=findT(t.dataset.tshow); withName(()=>post({kind:"thread",topic:th.topic,row_key:th.id,value:tVal(th,{hidden:false}),note:"show"})); return}
+  if(t.dataset.rhide||t.dataset.rshow){const [tid,rid]=(t.dataset.rhide||t.dataset.rshow).split("|"), th=findT(tid), r=th.replies.find(x=>x.id===rid), hide=!!t.dataset.rhide;
+    const go=()=>withName(()=>post({kind:"reply",topic:th.topic,row_key:tid,col_key:rid,value:{body:r.body,hidden:hide},note:hide?"hide":"show"}));
+    hide?confirmBox("Hide this reply?<br><small>It is not deleted: tick \"Show hidden\" to see it and show it again.<\/small>","Hide reply",go):go(); return}
+});
 
 setW(); renderScale(); all();
 requestAnimationFrame(()=>setTimeout(()=>{heroReady=true; renderHero()},120));
