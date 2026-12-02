@@ -38,26 +38,12 @@ async function edit(request, env) {
   return Response.json(row, { headers: NS });
 }
 
-
-// TEMPORARY one-off import of the existing change history; refuses if the table already has rows.
-async function importEvents(request, env) {
-  const cors = { "Access-Control-Allow-Origin": "https://safran.inigoviu.workers.dev", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
-  if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM events").first();
-  if (n.n > 0) return new Response("Already imported", { status: 409, headers: cors });
-  const { events } = await request.json();
-  const st = env.DB.prepare("INSERT INTO events (id, ts, author, kind, topic, row_key, col_key, value, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-  await env.DB.batch(events.map(e => st.bind(e.id, e.ts, e.author, e.kind, e.topic, e.row_key, e.col_key, e.value, e.note)));
-  return new Response(JSON.stringify({ imported: events.length }), { headers: { ...cors, "Content-Type": "application/json" } });
-}
-
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith("/api/")) {
       if (!env.DB) return bad("Database binding DB is missing", 500);
       if (pathname === "/api/state" && request.method === "GET") return state(env);
-      if (pathname === "/api/import") return importEvents(request, env);
       if (pathname === "/api/edit" && request.method === "POST") return edit(request, env);
       return bad("Not found", 404);
     }
