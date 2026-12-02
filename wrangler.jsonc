@@ -1,0 +1,17 @@
+{
+  "name": "safran-2",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "safran-edits-2",
+      "database_id": "a5fe371b-cb38-42cc-b160-1b7e4615403c"
+    }
+  ]
+}

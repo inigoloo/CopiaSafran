@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Muñoza Engine Test Cell – Safran alignment with IAG's contractual positions</title>
+<style>
+:root{
+  --navy:#233038; --navy2:#2C3B44; --orange:#F15D22; --orange-bg:#FEF1EA; --teal:#41A3A8;
+  --slate:#415057; --grey:#819095; --neutral:#C1D1D3; --lite:#F2F4F4; --soft:#F8F9F9; --line:#E3E8EA; --logo:#FE5B04;
+  --mds:#3A969B; --saf:#3A969B; --mds-on-dark:#FFFFFF; --saf-on-dark:#6CC3C7;
+  --ink:#233038; --ink2:#415057; --ink3:#819095;
+  /* status: dot colour / text colour */
+  --A:#2E8B5F; --At:#246E4B; --AC1:#8DBB98; --AC1t:#3F7A52; --AC2:#E5B12E; --AC2t:#8A6200;
+  --CP:#EE7A3B; --CPt:#B84A12; --NA:#D2473D; --NAt:#A8291F; --NR:#B7C3C6; --NRt:#819095;
+  --r:6px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 48px}
+
+/* ---------- header ---------- */
+.hero{background:var(--navy);color:#fff}
+.hero .wrap{display:flex;align-items:center;gap:24px;padding-top:22px;padding-bottom:22px}
+.brand{display:flex;flex-direction:column;gap:5px;flex:none}
+.brand img{height:28px;width:auto;display:block}
+.brand span{font-size:11px;font-weight:700;letter-spacing:.06em;color:#AFC0C5;white-space:nowrap}
+.bdiv{width:1px;height:44px;background:rgba(255,255,255,.22);flex:none}
+.hero .ctx{font-size:13px;color:#AFC0C5}
+.hero h1{font-size:26px;line-height:1.2;margin:4px 0 0;font-weight:700;letter-spacing:-.01em}
+
+/* ---------- scoreboard ---------- */
+.board{margin-top:30px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.bcards{display:grid;grid-template-columns:1fr}
+#scS,#track{display:none!important}
+.bfoot:not(:has(.sim.on)){display:none}
+.bc{padding:22px 26px 20px;border-top:3px solid;cursor:pointer;transition:background .15s;position:relative}
+.bc+.bc{border-left:1px solid var(--line)}
+.bc:hover{background:var(--soft)}
+.bc .who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--navy)}
+.bc .who i{width:9px;height:9px;border-radius:50%}
+.bc .num{font-size:60px;font-weight:700;line-height:1;margin:12px 0 4px;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bc .num small{font-size:26px;color:var(--ink3);margin-left:2px}
+.bc .cap2{font-size:12px;color:var(--ink3)}
+.bc .stk{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:16px 0 9px;max-width:420px}
+.bc .mix{font-size:12.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:3px 14px}
+.bc .mix span{display:inline-flex;align-items:center;gap:6px}
+.bc .mix i{width:7px;height:7px;border-radius:50%}
+.bc .open{position:absolute;right:24px;top:22px;font-size:12.5px;font-weight:700;color:var(--orange)}
+.bc .open::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg);margin-left:7px;vertical-align:1px}
+.bfoot{background:var(--soft);border-top:1px solid var(--line);padding:18px 26px 16px}
+.sim{display:none;margin:0 0 14px;align-items:center;gap:12px;font-size:12.5px;color:#7A3410;background:var(--orange-bg);border-left:3px solid var(--orange);padding:8px 12px;border-radius:0 4px 4px 0}
+.sim.on{display:flex}
+.sim button{margin-left:auto;background:var(--orange);color:#fff;border:0;border-radius:4px;padding:5px 12px;font-size:12px;font-weight:700}
+.trk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.trk .line{position:relative;height:34px;margin-top:4px}
+.trk .line::before{content:"";position:absolute;left:0;right:0;top:22px;height:2px;margin-top:-1px;background:#DCE3E5;border-radius:2px}
+.trk .tick{position:absolute;top:22px;width:1px;height:8px;margin-top:-4px;background:#C9D3D6}
+.trk .gap{position:absolute;top:22px;height:4px;margin-top:-2px;background:var(--orange);border-radius:2px;transition:left .9s cubic-bezier(.2,.8,.2,1),width .9s cubic-bezier(.2,.8,.2,1)}
+.trk .p{position:absolute;top:22px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid var(--soft);box-shadow:0 0 0 1px rgba(35,48,56,.12);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.trk .lbl{position:absolute;top:0;transform:translateX(-50%);font-size:11.5px;font-weight:700;white-space:nowrap;transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.trk .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:4px}
+.trk .gapv{text-align:right;border-left:1px solid var(--line);padding-left:24px}
+.trk .gapv b{display:block;font-size:30px;line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
+.trk .gapv span{font-size:12px;color:var(--ink3)}
+.bnote{font-size:12px;color:var(--ink3);margin-top:8px}
+
+/* ---------- tabs ---------- */
+.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:28px}
+.tab{background:none;border:0;color:var(--ink3);font-size:14px;font-weight:700;padding:15px 0 12px;border-bottom:3px solid transparent;display:inline-flex;align-items:center;gap:8px}
+.tab:hover{color:var(--navy)}
+.tab.on{color:var(--navy);border-bottom-color:var(--orange)}
+.tab i{width:8px;height:8px;border-radius:50%}
+
+main{padding-bottom:40px}
+section{margin-top:52px}
+h2.sec{font-size:22px;font-weight:700;color:var(--navy);margin:0 0 4px;letter-spacing:-.005em}
+h2.sec::after{content:"";display:block;width:28px;height:3px;background:var(--orange);margin-top:9px;border-radius:2px}
+.lead{color:var(--ink2);margin:10px 0 18px;max-width:none;font-size:14px}
+.panel{background:var(--soft);border-radius:var(--r);padding:20px 22px}
+.box{border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;background:#fff}
+h3{font-size:15px;color:var(--navy);margin:0 0 12px}
+
+/* ---------- priority cards ---------- */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pc{background:var(--soft);border-radius:var(--r);padding:20px 22px 22px;position:relative;overflow:hidden}
+.pc.Critical::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--orange)}
+.pc .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:16px}
+.pc .pn{font-size:16px;font-weight:700;color:var(--navy)}
+.pc .pm{font-size:12px;color:var(--ink3)}
+.pc .br{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 10px;margin-top:12px}
+.pc .bl{font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:7px}
+.pc .bl i{width:8px;height:8px;border-radius:50%}
+.pc .bv{font-size:26px;font-weight:700;color:var(--navy);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.pc .bv small{font-size:14px;color:var(--ink3);margin-left:1px}
+.pc .mb{grid-column:1/-1;height:6px;border-radius:3px;background:#fff;overflow:hidden;margin-top:6px}
+.pc .mb b{display:block;height:100%;border-radius:3px;transition:width .5s}
+/* legend row */
+.keyrow{display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap;margin:0 0 18px;padding:14px 16px;background:var(--soft);border-radius:var(--r)}
+.scalebar{display:flex;gap:4px;flex:1 1 560px;min-width:0}
+.scalebar>div{flex:1;min-width:0}
+.scalebar .c{height:4px;border-radius:2px}
+.scalebar .t{font-size:12px;font-weight:700;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scalebar .p{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.how{flex:0 0 auto;max-width:420px;font-size:13px}
+.how summary{color:var(--orange);font-weight:700;cursor:pointer;list-style:none;padding-top:4px}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 0 3px 8px;transition:transform .2s}
+.how[open] summary::after{transform:rotate(-135deg);margin-bottom:-1px}
+.how ol{margin:10px 0 0;padding-left:18px;color:var(--ink2)}
+.how li{margin-bottom:4px}
+.how li::marker{color:var(--orange);font-weight:700}
+
+/* status mark (dot + label) */
+.st{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;white-space:nowrap}
+.st i{width:9px;height:9px;border-radius:50%;flex:none}
+.s-A{color:var(--At)} .s-A i{background:var(--A)}
+.s-AC1{color:var(--AC1t)} .s-AC1 i{background:var(--AC1)}
+.s-AC2{color:var(--AC2t)} .s-AC2 i{background:var(--AC2)}
+.s-CP{color:var(--CPt)} .s-CP i{background:var(--CP)}
+.s-NA{color:var(--NAt)} .s-NA i{background:var(--NA)}
+.s-NR{color:var(--NRt);font-weight:400} .s-NR i{background:var(--NR)}
+.stw{position:relative;display:inline-flex;align-items:center;border-radius:4px;padding:3px 22px 3px 8px;margin-left:-8px;transition:background .12s}
+.stw:hover{background:var(--lite)}
+.stw::after{content:"";position:absolute;right:8px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--ink3);border-bottom:1.5px solid var(--ink3);transform:rotate(45deg)}
+.stw select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;font-size:14px}
+.stw.chg::before{content:"";position:absolute;right:-4px;top:2px;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* ---------- topic table ---------- */
+.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.seg{display:inline-flex;background:var(--lite);border-radius:6px;padding:3px}
+.seg button{border:0;background:none;color:var(--ink2);font-size:13px;font-weight:700;padding:6px 13px;border-radius:4px}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(35,48,56,.12)}
+.toolbar label{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:7px;margin-left:auto;cursor:pointer}
+.toolbar input{accent-color:var(--orange);width:15px;height:15px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--ink3);text-align:left;font-weight:700;padding:0 12px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer;transition:background .12s}
+tr.row:hover{background:var(--soft)}
+tr.row.sel{background:var(--orange-bg)}
+tr.row.sel td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
+.tname{font-weight:700;color:var(--navy)}
+.tid{display:inline-block;width:32px;color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
+.pr{font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pr i{width:7px;height:7px;border-radius:1px;background:var(--neutral)}
+.pr.Critical{color:var(--navy);font-weight:700} .pr.Critical i{background:var(--orange)}
+.pr.Low i{background:transparent;border:1px solid var(--neutral)}
+.mute{color:var(--ink3);font-size:13px}
+
+.tscroll{overflow-x:auto}
+tr.grp td{padding:22px 12px 8px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink3);cursor:default}
+tr.grp:first-child td{padding-top:6px}
+tr.grp td b{color:var(--navy);font-size:13px;margin-right:8px}
+tr.grp.Critical td b::before{content:"";display:inline-block;width:3px;height:12px;background:var(--orange);margin-right:8px;vertical-align:-1px;border-radius:1px}
+/* detail */
+.detail{position:sticky;top:66px}
+.detail .hd{padding-bottom:16px;margin-bottom:6px}
+.detail .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.detail .duo>div{background:var(--soft);border-radius:4px;padding:9px 12px}
+.detail .duo .n{font-size:12px;color:var(--ink3);margin-bottom:3px}
+.detail .hd .t{font-size:18px;font-weight:700;color:var(--navy);line-height:1.3}
+.detail .hd .m{font-size:12px;color:var(--ink3);margin-top:4px}
+.bid{padding:16px 0 10px;border-top:2px solid var(--line);margin-top:8px}
+.bid .bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.bid .bn{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--navy)}
+.bid .bn i{width:9px;height:9px;border-radius:50%}
+.k{font-size:12px;color:var(--ink3);margin:12px 0 3px;font-weight:700}
+.v{font-size:13.5px;color:var(--ink)}
+details.more{margin-top:10px}
+details.more summary{font-size:13px;color:var(--orange);cursor:pointer;font-weight:700;list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-block;width:14px;text-align:center;font-size:15px;line-height:1}
+details.more[open] summary::before{content:"–"}
+details.more .v{white-space:pre-wrap;background:var(--soft);border-radius:var(--r);padding:12px 14px;margin-top:8px;font-size:12.5px;color:var(--ink2)}
+.empty{color:var(--ink3);text-align:center;padding:36px 10px}
+
+/* charts */
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:16px;align-items:start}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--ink2);margin:-4px 0 16px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:50%}
+.prio{display:grid;grid-template-columns:100px 1fr;row-gap:18px;column-gap:14px;align-items:center}
+.prio .name{font-weight:700;font-size:13px;color:var(--navy)}
+.prio .name small{display:block;font-weight:400;color:var(--ink3);font-size:12px}
+.pb{position:relative;height:10px;margin:5px 0}
+.pb .tr{position:absolute;inset:0;background:#fff;border-radius:5px}
+.pb .fl{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transition:width .5s}
+.pb .vl{position:absolute;top:-3px;font-size:12px;font-weight:700;line-height:16px;padding-left:8px;transition:left .5s;color:var(--navy);font-variant-numeric:tabular-nums}
+.ax{display:grid;column-gap:14px;font-size:11px;color:var(--ink3);margin-top:8px}
+.ax div:last-child{display:flex;justify-content:space-between}
+
+/* topic accordion (overview) */
+#topics .tc>summary{grid-template-columns:minmax(0,1fr) 220px 20px}
+.colh{display:grid;grid-template-columns:minmax(0,1fr) 220px 20px;gap:12px;padding:0 12px 10px;font-size:12px;font-weight:700;color:var(--ink3);border-bottom:1px solid var(--line)}
+.tc .xbody{background:var(--soft);padding:8px 16px 22px 44px}
+.bsec{margin-top:16px}
+.bsec .bt{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.bsec .bt i.d{width:9px;height:9px;border-radius:50%}
+.bsec .bt .ref{font-weight:400;color:var(--ink3);font-size:12px}
+.kwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+table.kt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed;min-width:560px}
+table.kt th,table.kt td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+table.kt tr:last-child th,table.kt tr:last-child td{border-bottom:0}
+table.kt th:last-child,table.kt td:last-child{border-right:0}
+table.kt thead th{background:var(--slate);color:#fff;font-weight:700;font-size:12px;border-right-color:rgba(255,255,255,.18)}
+table.kt thead th:first-child{background:var(--navy)}
+table.kt tbody th{width:150px;background:var(--lite);color:var(--navy);font-weight:700;font-size:12px}
+table.kt col.rh{width:150px}
+table.kt td{color:var(--ink)}
+table.kt tr.iag td{background:#FBFCFC}
+table.kt tr.resp td{font-weight:400}
+.na{color:var(--ink3)}
+.ok{display:inline-flex;align-items:center;gap:6px;color:var(--At);font-weight:700}
+.ok b{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--A);color:#fff;font-size:10px;flex:none}
+.ok em{font-style:normal;font-weight:400;color:var(--ink2)}
+.kst{display:flex;align-items:center;gap:6px;font-weight:700;font-size:11.5px;margin-bottom:3px}
+.kst i{width:8px;height:8px;border-radius:50%}
+.s-ND{color:var(--NRt)} .s-ND i{background:var(--NR)}
+details.sub{margin-top:10px}
+details.sub>summary{font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:7px}
+details.sub>summary::-webkit-details-marker{display:none}
+details.sub>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details.sub[open]>summary::before{transform:rotate(45deg)}
+details.sub>summary:hover{color:var(--orange)}
+.why{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.why li{display:grid;grid-template-columns:190px 170px minmax(0,1fr);gap:12px;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:8px 12px}
+.why li b{color:var(--navy)}
+.annex{margin-top:18px;border-top:1px dashed var(--neutral);padding-top:10px}
+.annex .full{grid-column:1/-1}
+.annex h5{margin:14px 0 0;font-size:13px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.annex h5 i{width:8px;height:8px;border-radius:50%}
+/* unified KPI table extras */
+table.kt th small{display:block;font-weight:400;font-size:10.5px;opacity:.75;margin-top:2px}
+table.kt thead th.offh{background:#8C9AA0}
+table.kt tr td.off{background:repeating-linear-gradient(135deg,#F2F4F4 0 6px,#ECEFF0 6px 12px);color:var(--ink3);text-align:center}
+table.kt th.hl{background:var(--orange)!important;color:#fff}
+table.kt tr td.hl{background:var(--orange-bg);box-shadow:inset 0 0 0 1px rgba(241,93,34,.35)}
+table.kt tr td.off.hl{background:repeating-linear-gradient(135deg,#FDE7DC 0 6px,#FBDCCB 6px 12px)}
+.info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--orange);color:#fff;font-size:10px;font-weight:700;font-style:italic;font-family:Georgia,serif;margin-left:6px;cursor:help;vertical-align:1px;flex:none}
+.info.inl{margin:0 2px}
+table.kt th.hl .info{background:#fff;color:var(--orange)}
+details.tc.flash>summary{animation:fl 1.6s ease}
+@keyframes fl{0%,40%{background:var(--orange-bg)}100%{background:var(--soft)}}
+/* executive summary */
+.eswrap{overflow-x:auto}
+table.es{width:100%;border-collapse:collapse;min-width:640px}
+table.es th{font-size:12px;color:var(--ink3);text-align:left;font-weight:700;padding:0 12px 10px;border-bottom:1px solid var(--line)}
+table.es th:nth-child(2){width:260px}
+table.es td{padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+table.es tr.gr td{padding:24px 12px 8px;font-size:12px;color:var(--ink3);font-weight:700;border-bottom:1px solid var(--line)}
+table.es tr.gr:first-child td{padding-top:6px}
+table.es tr.gr td b{color:var(--navy);font-size:13px;margin-right:8px}
+table.es tr.gr.Critical td b::before{content:"";display:inline-block;width:3px;height:12px;background:var(--orange);margin-right:8px;vertical-align:-1px;border-radius:1px}
+table.es tr.cl td{background:var(--soft);font-weight:700;color:var(--navy);padding-top:11px;padding-bottom:11px;cursor:pointer}
+table.es tr.cl:hover td{background:var(--lite)}
+table.es tr.kp{cursor:pointer}
+table.es tr.kp td:first-child{padding-left:44px;color:var(--ink)}
+table.es tr.kp:hover td{background:var(--orange-bg)}
+table.es tr.kp:hover .kn{color:var(--orange)}
+table.es tr.kp:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+table.es td.off{background:repeating-linear-gradient(135deg,#F7F8F8 0 6px,#F0F2F3 6px 12px)}
+table.es .kst{margin:0;font-size:12.5px}
+table.es .ok{font-size:12.5px}
+table.es tr.cl .car2{display:inline-block;width:7px;height:7px;border-right:1.5px solid var(--ink3);border-bottom:1.5px solid var(--ink3);transform:rotate(-45deg);margin:0 12px 2px 2px;transition:transform .2s}
+table.es tr.cl.ex .car2{transform:rotate(45deg);margin-bottom:4px}
+table.es tr.cl .kc{font-weight:400;color:var(--ink3);font-size:12px;margin-left:10px}
+table.es tr.cl:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+/* key-term tooltip + divergence */
+.kterm{border-bottom:0;cursor:help;outline:none}
+.kterm:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.dv{color:#D93025;font-weight:700}
+table.kt thead th .kterm.dv{color:#FFB4AB}
+table.kt thead th.hl .kterm.dv{color:#fff}
+table.es tr.kp:hover .kn .kterm.dv{color:#D93025;font-weight:700}
+.fid{display:block;font-size:11.5px;font-weight:400;color:var(--ink3);margin-top:3px;line-height:1.35}
+table.es tr.cl .fid{margin-left:62px}
+.legend-foot{font-size:12px;color:var(--ink3);margin:12px 0 0}
+#ktip{position:fixed;display:none;z-index:30;width:380px;max-width:calc(100vw - 16px);background:#fff;border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:6px;box-shadow:0 10px 30px rgba(35,48,56,.18);padding:14px 16px;font-size:13px;color:var(--ink);pointer-events:auto;opacity:0;transition:opacity .12s}
+#ktip.on{opacity:1}
+#ktip .kh{font-weight:700;font-size:14.5px;color:var(--navy)}
+#ktip .ks{font-size:11.5px;color:var(--ink3);margin:2px 0 8px}
+#ktip .kl{font-size:11.5px;font-weight:700;color:var(--ink3);margin-top:8px}
+#ktip p{margin:2px 0 0;line-height:1.5}
+#ktip .kd{margin-top:10px;background:#FDECEA;border-left:3px solid #D93025;padding:7px 10px;border-radius:0 4px 4px 0;font-size:12.5px;color:#7A1F17}
+#ktip .kd b{display:block;color:#D93025;margin-bottom:2px}
+#ktip .kl span{font-weight:400}
+#ktip p b{color:var(--navy)}
+#ktip .kna{color:var(--ink3)}
+#ktip .kw{padding-bottom:8px;border-bottom:1px solid var(--line)}
+#ktip .ksrc{margin-top:8px;font-size:11px;color:var(--ink3);font-style:italic}
+#ktip .kf b{color:var(--navy)}
+#ktip .kf{margin-top:10px;font-size:11.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:8px}
+.rednote{font-size:13.5px;color:var(--ink2);margin:-6px 0 16px}
+.rednote .dv{border-bottom:0}
+table.es .kterm{border-bottom:0}
+.rednote.es-note .dv{border-bottom:0}
+table.kt tr.rev th{background:#FDE9DF;color:var(--navy)}
+table.kt tr.rev th small{display:block;font-weight:400;font-size:10.5px;color:var(--ink3);margin-top:2px}
+table.kt tr.rev td{background:#FFFAF7}
+.unch{color:var(--ink3);font-style:italic}
+.newp{display:block;color:var(--navy)}
+.newp b{display:inline-block;margin-right:6px!important;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--orange);border-radius:3px;padding:1px 5px;margin:0 0 4px}
+table.kt.pay td{font-size:12.5px} table.kt.pay td:nth-child(3),table.kt.pay td:nth-child(4),table.kt.pay th:nth-child(3),table.kt.pay th:nth-child(4){text-align:right}
+table.kt.pay tr.tot td{font-weight:700;background:var(--lite)}
+details.paysch{margin-top:12px}
+.revsec{margin-top:22px}
+.joint{display:block;margin-top:5px;font-size:11px;font-weight:700;color:#D93025}
+.revnote{margin-top:12px;background:#FFFAF7;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:0 6px 6px 0;padding:10px 14px;font-size:13px;color:var(--ink)}
+.revnote b{display:block;color:var(--navy);margin-bottom:3px}
+.revsec .bt .ref{font-weight:400}
+/* annex sequence */
+.seq{list-style:none;margin:10px 0 0;padding:0 0 0 22px;position:relative;counter-reset:st}
+.seq::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.seq>li{position:relative;margin:0 0 14px;counter-increment:st}
+.seq>li::before{content:counter(st);position:absolute;left:-22px;top:0;width:16px;height:16px;border-radius:50%;background:var(--navy);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.seq>li.concern{counter-increment:none;background:var(--orange-bg);border-left:3px solid var(--orange);border-radius:0 4px 4px 0;padding:8px 12px}
+.seq>li.concern::before{content:"";width:8px;height:8px;left:-18px;top:12px;background:var(--orange)}
+.seq>li.open{counter-increment:none}
+.seq>li.open::before{content:"";width:10px;height:10px;left:-19px;top:3px;background:#fff;border:2px solid var(--orange)}
+.seq .sh{font-size:12.5px;font-weight:700;color:var(--navy);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:4px}
+.seq .sh span{font-weight:400;color:var(--ink3);font-size:11.5px}
+.seq .pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--ink2)}
+.seq .concern .v{font-size:12.5px;color:#7A3410}
+/* method */
+.method{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:40px;border-top:1px solid var(--line);padding-top:26px;margin-top:56px}
+.method h4{font-size:13px;color:var(--navy);margin:0 0 10px}
+/* settings + notes */
+.foot2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px}
+.weights{display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--ink2)}
+.weights label{display:flex;justify-content:space-between;align-items:center;max-width:220px}
+.weights input{width:56px;font-family:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font-weight:700;color:var(--navy);text-align:center}
+.notes{margin:0;padding-left:16px;font-size:12px;color:var(--ink3);line-height:1.55}
+.notes li{margin-bottom:6px}
+.notes li::marker{color:var(--neutral)}
+
+/* bidder view */
+.bhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+.bk .num{font-size:56px;font-weight:700;line-height:1;color:var(--navy);letter-spacing:-.02em;margin:6px 0 6px;font-variant-numeric:tabular-nums}
+.bk .num small{font-size:24px;color:var(--ink3)}
+.bk .sub{font-size:13px;color:var(--ink2)}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:20px 0 12px}
+.stleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px}
+.stleg .st{font-size:12.5px}
+.cards .gh{font-size:12px;font-weight:700;color:var(--ink3);padding:22px 12px 8px;border-bottom:1px solid var(--line)}
+.cards .gh:first-child{padding-top:4px}
+.cards .gh b{color:var(--navy);font-size:13px;margin-right:8px}
+.cards .gh.Critical b::before{content:"";display:inline-block;width:3px;height:12px;background:var(--orange);margin-right:8px;vertical-align:-1px;border-radius:1px}
+.tc{border-bottom:1px solid var(--line)}
+.tc>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 210px 20px;gap:12px;align-items:center;padding:14px 12px;cursor:pointer;transition:background .12s}
+.tc>summary::-webkit-details-marker{display:none}
+.tc>summary:hover{background:var(--soft)}
+.tc>summary .car{width:8px;height:8px;border-right:1.5px solid var(--ink3);border-bottom:1.5px solid var(--ink3);transform:rotate(-45deg);transition:transform .2s;justify-self:center}
+.tc[open]>summary{background:var(--soft)}
+.tc[open]>summary .car{transform:rotate(45deg)}
+.tc .body{padding:6px 12px 20px 44px;display:grid;grid-template-columns:1fr 1fr;gap:4px 32px;background:var(--soft)}
+.tc .full{grid-column:1/-1}
+.only{font-size:11px;color:var(--ink3);border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-left:8px;font-weight:400;vertical-align:1px;background:#fff}
+
+footer{border-top:1px solid var(--line);margin-top:56px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:16px;padding-bottom:22px;font-size:12px;color:var(--ink3)}
+footer .brand-f{color:var(--logo);font-size:13px}
+#tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;font-size:12px;padding:7px 10px;border-radius:4px;opacity:0;transition:opacity .1s;z-index:9;max-width:300px;box-shadow:0 4px 14px rgba(35,48,56,.18)}
+
+@media (max-width:980px){
+  table.es th:nth-child(2),table.es th:nth-child(3){width:150px} table.es tr.kp td:first-child{padding-left:22px}
+  .hero .wrap{flex-wrap:wrap;gap:14px}.bdiv{display:none}.htxt{flex-basis:100%}
+  #topics .tc>summary,.colh{grid-template-columns:minmax(0,1fr) 150px 20px}.colh span:nth-child(3),#topics .tc>summary>span:nth-child(3){display:none}.tc .xbody{padding-left:12px}.why li{grid-template-columns:1fr}.annex .ag{grid-template-columns:1fr}
+  .bcards{grid-template-columns:1fr}.bc+.bc{border-left:0;border-top-width:3px}.bc .num{font-size:48px}.trk{grid-template-columns:1fr}.trk .gapv{border-left:0;padding-left:0;text-align:left}.hero h1{font-size:21px}
+  .scalebar{flex-wrap:wrap;row-gap:10px}.scalebar>div{flex:1 1 30%}.scalebar .t{white-space:normal}
+  .tscroll table{min-width:520px}  
+  .wrap{padding:0 20px}
+  .grid2,.bhead,.tc .body,.detail .duo{grid-template-columns:1fr}.detail{position:static}
+  .tc>summary{grid-template-columns:minmax(0,1fr) 170px 20px}.pcards{grid-template-columns:1fr}.method{grid-template-columns:1fr;gap:20px}.tc .body{padding-left:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}.tabs,.toolbar,.sim,.method .weights{display:none!important}.detail{position:static}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ---------- v8: conversation table + editing ---------- */
+table.kt.conv tbody th{position:relative}
+table.kt.conv .who2{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:var(--ink3);margin-bottom:2px}
+table.kt.conv .who2 i{width:8px;height:8px;border-radius:50%;flex:none}
+table.kt.conv tr.p-m .who2 i{background:var(--mds)}
+table.kt.conv tr.p-i .who2 i{background:var(--orange)}
+table.kt.conv tbody th small{display:block;font-weight:400;font-size:10.5px;color:var(--ink3);margin-top:2px}
+table.kt.conv tr.p-i th{background:#FDF1EA}
+table.kt.conv tr.p-i td{background:#FFFAF7}
+table.kt.conv tr.p-i td.off{background:repeating-linear-gradient(135deg,#F2F4F4 0 6px,#ECEFF0 6px 12px)}
+table.kt.conv tr.hidrow th,table.kt.conv tr.hidrow td{opacity:.45}
+table.kt.conv td.ed{cursor:text;position:relative}
+table.kt.conv td.ed:hover{box-shadow:inset 0 0 0 2px rgba(241,93,34,.55)}
+table.kt.conv td.ed:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+.edm{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.rbtn{display:block;margin-top:6px;background:none;border:0;padding:0;color:var(--orange);font-size:11px;font-weight:700;cursor:pointer}
+.addbar{margin-top:8px}
+.addrow{background:#fff;border:1px dashed var(--orange);color:var(--orange);border-radius:4px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.addrow:hover{background:var(--orange-bg)}
+.ebar{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}
+.estat{font-size:11.5px;color:var(--ink3)}
+.estat.err{color:#D93025;font-weight:700}
+.estat.off{font-style:italic}
+.shh{font-size:11.5px;color:var(--ink2);display:flex;align-items:center;gap:4px}
+.shh input{accent-color:var(--orange)}
+.eb{background:#fff;border:1px solid var(--line);color:var(--navy);border-radius:4px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.eb:hover{border-color:var(--navy)}
+.eb.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.eb.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.eb:disabled{opacity:.5;cursor:default}
+#edpop,#addpop{position:fixed;z-index:40;display:none;width:400px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;background:#fff;border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:6px;box-shadow:0 12px 32px rgba(35,48,56,.22);padding:14px 16px;font-size:13px}
+#edpop.on,#addpop.on{display:block}
+#edpop label,#addpop label,.mbox label{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-top:10px}
+#edpop textarea,#edpop select,#addpop input,#addpop select,.mbox input{display:block;width:100%;margin-top:4px;font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;box-sizing:border-box}
+#edpop textarea{font-weight:400;resize:vertical;min-height:90px;line-height:1.45}
+.eh{font-weight:700;font-size:14.5px;color:var(--navy)}
+.eh span{display:block;font-weight:400;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.hint{font-size:11.5px;color:var(--ink3);margin-top:6px}
+.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.eh2{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.eh2 summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--orange)}
+.eh2 ul{list-style:none;margin:8px 0 0;padding:0}
+.eh2 li{font-size:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.eh2 li div{color:var(--ink2);margin:2px 0;white-space:pre-wrap}
+.lnk{background:none;border:0;padding:0;color:var(--orange);font-size:11.5px;font-weight:700;cursor:pointer}
+.mback{position:fixed;inset:0;z-index:50;background:rgba(35,48,56,.35);display:flex;align-items:center;justify-content:center}
+.mbox{background:#fff;border-radius:6px;border-top:3px solid var(--orange);padding:18px 20px;width:420px;max-width:calc(100vw - 24px);box-shadow:0 16px 40px rgba(35,48,56,.25);font-size:13px}
+.mbox h3{margin:0 0 6px;color:var(--navy);font-size:16px}
+.mbox p{margin:0;line-height:1.5;color:var(--ink2)}
+.mbox small{display:block;margin-top:6px;color:var(--ink3)}
+.mbox input.bad{border-color:#D93025}
+#hdraw{position:fixed;top:0;right:0;bottom:0;z-index:35;width:420px;max-width:100vw;background:#fff;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(35,48,56,.15);transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}
+#hdraw.on{transform:none}
+#hdraw .hh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);border-top:3px solid var(--orange)}
+#hdraw .hh b{color:var(--navy);font-size:15px}
+#hdraw .hh span{font-size:12px;color:var(--ink3)}
+#hdraw .hh .eb{margin-left:auto}
+#hdraw .hl{overflow:auto;padding:4px 16px 16px}
+#hdraw .hi{padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+#hdraw .hm{font-size:11.5px;color:var(--ink3)}
+#hdraw .hm em{font-style:normal;font-weight:700;color:var(--ink2)}
+#hdraw .hm em.ud{color:#D93025}
+#hdraw .hw{margin:3px 0;color:var(--navy)}
+#hdraw .hv{color:var(--ink2);white-space:pre-wrap}
+#hdraw .hv s{color:var(--ink3)}
+@media (prefers-reduced-motion:reduce){#hdraw{transition:none}}
+@media (max-width:720px){.ebar{width:100%;margin-left:0}.tabs .wrap{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <div class="brand"><img src="data:image/png;base64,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" alt="IAG Transform"></div>
+  <span class="bdiv" aria-hidden="true"></span>
+  <div class="htxt"><div class="ctx">La Muñoza Engine Test Cell · Key contractual terms</div>
+  <h1>Safran alignment with IAG's contractual positions</h1></div>
+</div></header>
+
+<nav class="tabs"><div class="wrap">
+  <button class="tab on" data-v="summary">Executive summary</button>
+  <button class="tab" data-v="overview">Overview</button>
+</div></nav>
+
+<main class="wrap">
+<section class="board" aria-label="Headline scores">
+  <div class="bcards">
+    <div class="bc" id="scM" style="cursor:default" style="border-top-color:var(--mds)"></div>
+    <div class="bc" id="scS" style="border-top-color:var(--saf)"></div>
+  </div>
+  <div class="bfoot">
+    <div class="sim" id="sim"><span><b>Simulation active.</b> <span id="simn"></span> changed from the assessed baseline.</span><button id="reset">Reset to assessed</button></div>
+    <div class="trk" id="track"></div>
+  </div>
+</section>
+<div id="view-summary"></div>
+<div id="view-overview" hidden>
+
+  <section>
+    <h2 class="sec">Alignment by priority</h2>
+    <p class="lead">Average alignment of Safran's responses with IAG's initial positions, by IAG priority.</p>
+    <div class="pcards" id="pcards"></div>
+  </section>
+
+  <section>
+    <h2 class="sec">Topic by topic</h2>
+    <p class="lead">Expand a topic to follow the exchange for each key term, from Safran's initial position to the latest response. Use the status menus to simulate a different outcome; in edit mode they change the saved status.</p>
+    <div class="keyrow">
+      <div class="scalebar" id="scale"></div>
+      <details class="how"><summary>How the score works</summary>
+        <ol><li>Each response gets a status, worth 0–100% alignment with what IAG asked.</li>
+        <li>Topics are weighted by priority: critical ×3, medium ×2, low ×1.</li>
+        <li>The headline score covers all 16 topics raised with Safran.</li>
+        <li>Change any status in the table to see the scores move. Scores follow the clause status; in the executive summary, each key term shows its latest response.</li></ol></details>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="fseg">
+        <button class="on" data-f="all">All</button><button data-f="Critical">Critical</button><button data-f="Medium">Medium</button><button data-f="Low">Low</button>
+      </div>
+    </div>
+    <div class="cards" id="topics"></div>
+  </section>
+
+  <section class="method">
+    <div>
+      <h4>Priority weights</h4>
+      <div class="weights">
+        <label>Critical <input type="number" min="0" max="10" step="1" id="wC"></label>
+        <label>Medium <input type="number" min="0" max="10" step="1" id="wM"></label>
+        <label>Low <input type="number" min="0" max="10" step="1" id="wL"></label>
+      </div>
+    </div>
+    <div>
+      <h4>Basis and caveats</h4>
+      <ul class="notes">
+          <li>Sources: IAG key contract terms paper with Safran response; Safran draft contract P28006-D; IAG reviewed proposals (25 Nov 2026).</li>
+          <li>Safran did not classify its own responses, so its statuses are interpreted from its written answers; "accepted with conditions" is split into minor and material.</li>
+          <li>The score measures alignment of Safran's responses with IAG's initial proposals across all 16 topics. IAG's reviewed proposals (25 Nov 2026) are shown for reference and are not yet answered by Safran.</li>
+          <li>Reference price: Safran €54.82M.</li><li>Key terms not raised with Safran are shown greyed out.</li>
+        </ul>
+    </div>
+  </section>
+</div>
+
+<div id="view-bidder" hidden></div>
+</main>
+
+<footer><div class="wrap"><span class="brand-f"><b>IAG</b> Transform · Procurement Analytics</span><span>Confidential – Subject to contract</span></div></footer>
+<div id="tip"></div>
+
+<script>
+const DATA = [{"id": "T01", "topic": "Governing law and dispute resolution", "prio": "Critical", "scope": "Common", "mref": "S1", "miag": "Spanish law and Madrid forum; 'Country' = Spain with express compliance with Spanish regulations (draft: Belgian law, ICC Paris).", "mgiven": "", "mst": "Accepted", "mgap": "None. Removal of Cyprus references and confirmation of contracting entity remain drafting items.", "mprice": "", "mresp": "Spanish Law and Madrid jurisdiction is acceptable for us.", "minit": "Belgian law and ICC arbitration in Paris.", "miagf": "Spanish law and a Madrid forum. \"Country\" defined as Spain, with express compliance with applicable Spanish regulations.", "sconc": "Spanish building, technical and environmental regulations are not anchored in the contract, and the dispute forum is remote from the project and the site.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T02", "topic": "Time for Completion and Delay Damages", "prio": "Critical", "scope": "Common", "mref": "S2", "miag": "Firm Time for Completion at signature; grace ≤ 1 month; 0.5% CP/week; cap 12.5% CP (draft: 4-month grace, cap €1M ≈ 1.8%).", "mgiven": "", "mst": "Counter-proposal", "mgap": "Counter-proposal 0.1% CP/week, cap 4% CP; grace symmetrical with Employer-delay grace (Safran accepts up to 4 months, see T11) vs ≤ 1 month; firm Time for Completion not addressed.", "mprice": "", "mresp": "We want to propose 0.1% per week capped to 4% of the total Contract price. The grace period should be symmetrical to the grace period provided for the Compensation for Employer delays.", "minit": "4-month grace period, then a monthly scale capped at EUR 1M (approx. 1.8% of the Contract Price), as sole remedy. The completion date refers to a preliminary programme to be updated after signature.", "miagf": "Firm Time for Completion agreed at signature, a grace period of no more than 1 month, 0.5% of the Contract Price per week, and a cap of 12.5% of the Contract Price.", "sconc": "The schedule commitment carries limited contractual consequence, and there is no firm completion date.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T03", "topic": "Warranty / Defects Notification Period", "prio": "Critical", "scope": "Common", "mref": "S3", "miag": "24 months from Taking-Over; 12-month restart for repaired or replaced parts (draft: 2 years from acceptance or 2 months from delivery, whichever first).", "mgiven": "", "mst": "Accepted – material conditions", "mgap": "2 years from Taking-Over, or 2 years 2 months from notice of intent to start Tests on Completion, whichever first: the period can start running before Taking-Over. Extension under 11.3 retained; overall cap not stated.", "mprice": "", "mresp": "We would like to propose :\nTwo years from Taking Over of the Works in accordance with Sub-Clause 10.2 [Taking Over of Parts of the Works] or two years and two months from the date on which the Contractor has informed the Employer of its intent to commence the Tests on Completion in accordance with Sub-Clause 9.1 [Contractor’s Obligations], whichever occurs first, subject to extension under Sub-Clause 11.3 [Extension of Defects Notification Period] in accordance, unless the Tests on Completion are unduly delayed by the Contractor.", "minit": "2 years from acceptance or 2 months from delivery, whichever occurs first. Tests after Completion are deemed passed if not performed within the DNP.", "miagf": "24 months from Taking-Over, with a 12-month restart for repaired or replaced parts.", "sconc": "The warranty could expire before the facility is taken over and put into operation.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T04", "topic": "Contract Price and price adjustment", "prio": "Critical", "scope": "Common", "mref": "S4", "miag": "Firm price; any adjustment mechanism two-way, open-book and capped at 3% CP (draft: upward-only CRU steel index > 20%, cap 10%; separate tariff clause in App. 3).", "mgiven": "", "mst": "Not accepted", "mgap": "CRU steel index mechanism maintained (raw-material hyperinflation); App. 3 tariff/duties clause kept as a separate topic. Firm price, symmetry, open-book and 3% cap not accepted.", "mprice": "", "mresp": "The CRU steel index is used in case of raw material increase (hyperinflation). The addition T&C in Appendix 3 is only for tariff and duties and is a separate topic.", "minit": "Upward-only adjustment linked to the CRU steel index (above 20%), capped at 10% of the Contract Price, with an open measurement window. Appendix 3 adds a separate tariff and duties adjustment and states that its terms prevail over the contract.", "miagf": "Firm price. If any adjustment mechanism is retained, it should be two-way (increases and decreases), evidenced on an open-book basis and capped at 3% of the Contract Price.", "sconc": "A price quoted as firm remains open to increases that are not linked to actual costs incurred.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T05", "topic": "Variations / Cost Plus Profit", "prio": "Critical", "scope": "Common", "mref": "S5", "miag": "5% profit in line with FIDIC; Variations valued at App. 3 rates (draft: Cost + 25%, overheads already in Cost).", "mgiven": "", "mst": "Counter-proposal", "mgap": "Change from Cost + 25% stated as not acceptable; overheads confirmed included in Cost. Safran offers to remove the Cost Plus approach altogether if IAG prefers; resulting valuation basis for Variations not defined.", "mprice": "", "mresp": "It is not acceptable for SAB. Cost Plus 25% is used on all our contracts even internally. We confirmed that Cost Plus includes overheads. Cost Plus was proposed as transparency approach but could be removed if it is preferred by IAG/IBERIA.", "minit": "Cost plus 25% applies to all Variations and to most claims. Cost already includes overheads.", "miagf": "5% in line with FIDIC, with Variations valued using the rates and prices in Appendix 3.", "sconc": "The cost of changes and claims is significantly above market practice.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T06", "topic": "Intellectual property, documentation and escrow", "prio": "Critical", "scope": "Common", "mref": "S6", "miag": "Perpetual, transferable and sub-licensable licence; software escrow for DACS and engine-specific software (draft: limited, non-transferable, 'strictly necessary').", "mgiven": "", "mst": "Not accepted", "mgap": "Perpetual and transferable licence not accepted; Safran keeps control of its IP. Offers maintenance documentation incl. Top Assy drawings/BoM references and DACS training (ESS/ECS/FCS) per FIDIC 5.7. Escrow not addressed.", "mprice": "", "mresp": "IAG will get all the documents allowing the maintenance of all the equipment including the Top Assy drawing to get the references of parts in BoM. Safran keeps control on its IP. For DACS, you will be trained to modify ESS/ECS/FCS and be able to modify or add new ESS. It is defined by the FIDIC contract in §5.7 [Operation & Maintenance Manuals]. Perpetual and transferable license is not acceptable for SAB.", "minit": "Limited, non-exclusive and non-transferable licence, restricted to what is \"strictly necessary\", with no right to modify. Safran decides which documents are shared.", "miagf": "A perpetual, transferable and sub-licensable licence, together with software escrow for the DACS and engine-specific software.", "sconc": "IAG may not have sufficient rights to operate, maintain, upgrade and evolve the facility over its lifetime, including with third parties or within the IAG Group.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T07", "topic": "Securities and payment terms", "prio": "Critical", "scope": "Common", "mref": "S7", "miag": "10% performance bond, APG covering full advance, Safran SA parent company guarantee (draft: no security, 30% advance).", "mgiven": "", "mst": "Accepted – material conditions", "mgap": "APG and 10% performance bond offered as priced options. Bond reduces to 5% after 1st LEAP correlation and is released after both correlations, no later than 56 days after Taking-Over notice. Safran SA PCG refused. Safran requests security for Employer's payment obligations (IAG Engine Tech SL).", "mprice": "", "mresp": "Bank Guarantee is priced as option. The Bank guarantee will be reduced proportionally with the deliveries. A 10% Performance Bond will be priced as option and added in the final proposal. The Performance Bond could be linked to success of the correlation, but correlation must take place after Taking Over (as Employer is responsible of the correlation). The Performance Bond will be reduced to 5% after success of the 1st LEAP correlation and removed after correlation of both LEAPs but no later than 56 days after The Contractor Notice for the Taking Over Certificate.\nSAB financial status is available and significantly robust. SAFRAN SA parent company guarantee is not provided.\nSAB understands the requirement for bank guarantees securing advance payments. In return, considering the recent incorporation of IAG ENGINE TECH SL, appropriate security should also be provided for the Employer's payment obligations.", "minit": "No performance security, no advance payment guarantee and no retention. 30% advance on order, and 95% of the price paid before Final Acceptance.", "miagf": "Performance bond of 10% of the Contract Price, advance payment guarantee covering the full advance, and a Safran SA parent company guarantee.", "sconc": "Significant payments are made with no security in place.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T08", "topic": "Performance guarantees, tests and Taking-Over", "prio": "Critical", "scope": "Common", "mref": "S8", "miag": "Performance guarantees annex (capacity, measurement accuracy, acoustic limits); Taking-Over subject to LEAP-1A and LEAP-1B correlation (draft: no guarantees, deemed Taking-Over).", "mgiven": "", "mst": "Counter-proposal", "mgap": "Correlation treated as IAG responsibility and as a Test after Completion, after Taking-Over. Safran guarantees the cell can be correlated for LEAP. Acoustics: maps provided; acceptance by authorities remains with IAG. Performance guarantees annex not addressed.", "mprice": "", "mresp": "Correlation is IBERIA/IAG responsibility including to get an engine for dynamic commissioning and correlation. We must transfer the ownership (Taking Over) prior the correlation because the correlation is considered as test cell operations by the Employer. The correlation must be seen as a Test After Completion with the rules defined in FIDIC contract.\nNevertheless, SAB is well responsible to guarantee that you can correlate the TC for LEAPs. For acoustics, we will provide the acoustics maps in different configuration but the acceptance by the authorities will remain in IAG/IBERIA hands.", "minit": "No guaranteed performance parameters. Taking-Over is not linked to successful engine correlation, and deemed Taking-Over and deemed Performance Certificate apply.", "miagf": "A performance guarantees annex (capacity, measurement accuracy, acoustic limits), with Taking-Over subject to successful LEAP-1A and LEAP-1B correlation.", "sconc": "There is no contractual assurance that the facility will meet the required capacity, measurement and acoustic performance at handover.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T09", "topic": "Permits and termination", "prio": "Critical", "scope": "Common", "mref": "S9", "miag": "Mutual long-stop date with no loss of profit; phased notice to proceed linked to permit milestones (draft: Safran may terminate with loss of profit).", "mgiven": "", "mst": "Not accepted", "mgap": "Safran maintains Sub-Clause 16.2.1(j) (distinguishes permit not obtained vs. permit delayed due to Employer's default). Long-stop date, phased NTP and removal of loss of profit not addressed.", "mprice": "", "mresp": "Contractor has to follow the clause 16.2 (16.2.1 (j) for Notice). It is clearly state Employer cannot be obtained due to Employer’s default which is different from permit is delayed due to Employer ‘s default.", "minit": "Safran may terminate if the construction permit is not obtained, with entitlement to loss of profit. Loss of profit also applies in the event of termination for convenience.", "miagf": "A mutual long-stop date with no loss of profit, and a phased notice to proceed linked to permit milestones.", "sconc": "Permit risk is allocated disproportionately to IAG.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T10", "topic": "Engines and test articles during testing", "prio": "Medium", "scope": "Common", "mref": "S10", "miag": "Safran liable for negligence, specific sub-cap, backed by Safran insurance (draft: gross negligence only; IAG insures engines).", "mgiven": "", "mst": "Not accepted", "mgap": "Engines to remain covered by Employer's insurance; Contractor coverage stated to be more expensive for IAG; open to discussion.", "mprice": "", "mresp": "Engines are usually fully covered by Employer insurances (Employer will be handling the Engine). If the Employer wants Contractor to take such coverage it will be much more expensive for the Employer. Could be discussed.", "minit": "IAG bears care, custody and insurance of engines; Safran is liable only for gross negligence or wilful misconduct.", "miagf": "Safran liable for negligence, subject to a specific sub-cap and backed by Safran insurance.", "sconc": "The risk of damage to customer engines caused during testing rests with IAG.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T11", "topic": "Employer's delay, compensation and Employer's suspension", "prio": "Medium", "scope": "Common", "mref": "S11", "miag": "Rates as sole remedy (no cumulative claims), cap 2–3% CP, symmetrical grace periods (draft: €75k/month + daily rates, uncapped).", "mgiven": "", "mst": "Accepted – material conditions", "mgap": "Symmetrical grace period up to 4 months and symmetrical cap with Delay Damages up to 4% CP (vs 2–3%). Sole-remedy and weather points not addressed.", "mprice": "", "mresp": "For transparency, SAB is proposing the financial impact of any delay by the Employer. We are OK with the principle of up to 4-months symmetrical grace period. OK for symmetrical cap between Delay Damaged and Compensation for Employer delays up to 4% of the Contract Price.", "minit": "After a 2-month grace period, EUR 75k per month plus daily rates per on-site person, uncapped. Any adverse weather of 24 hours or more gives an extension of time.", "miagf": "Rates as sole remedy (no cumulative claims), a cap of 2–3% of the Contract Price, and symmetrical grace periods.", "sconc": "Open-ended cost exposure, which may add to other claims.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T12", "topic": "Transfer of title and risk", "prio": "Medium", "scope": "Common", "mref": "S12", "miag": "Title on payment or delivery to Site, whichever earlier; risk with Safran until Taking-Over (draft: title only at Taking-Over).", "mgiven": "", "mst": "Not accepted", "mgap": "Not accepted: Safran keeps title until Taking-Over; Employer stores and insures delivered equipment; Safran responsible during installation and commissioning.", "mprice": "", "mresp": "Not acceptable for SAB.\nEmployer is responsible to store and to insurance the equipment delivered but SAB is keeping the ownership until the Taking Over. SAB is responsible of the Equipment during the installation and the commissioning. Transfer is performed after commissioning and equipment deemed accepted by Employer after Taking Over.", "minit": "Title to Plant and Materials passes to IAG only at Taking-Over.", "miagf": "Title passes on payment or delivery to Site, whichever is earlier, with risk remaining with Safran until Taking-Over.", "sconc": "Equipment paid for by IAG is not secured before handover.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T13", "topic": "Contractor's suspension rights", "prio": "Medium", "scope": "Common", "mref": "S13", "miag": "Works continue during disputes; suspension only for undisputed overdue payments (draft: suspension on disagreement or any payment issue).", "mgiven": "", "mst": "Accepted – material conditions", "mgap": "Rewording proposed: suspension for undisputed unpaid amounts after 21 days' notice (IAG: > 42 days overdue after notice), not conditional on the dispute procedure; EOT plus Cost Plus Profit for suspension and remobilisation.", "mprice": "", "mresp": "Proposed rewording :\nIn the event that any undisputed amount due to the Contractor under Clause 14 [Contract Price and Payment] remains unpaid after its contractual due date, the Contractor must be authorized, after giving not less than twenty-one (21) days' Notice to the Employer, to suspend performance of all or part of the Works, or reduce the rate of performance, until such outstanding amount has been paid in full.\nFor the avoidance of doubt, the Contractor's right to suspend shall remain in respect of an undisputed amount and in such circumstances not to be conditional upon, or postponed by, the initiation or completion of the dispute resolution procedure under Clause 21 [Disputes and Arbitration].\nThe Contractor shall resume normal performance as soon as reasonably practicable following receipt of the outstanding payment.\nThe Contractor shall be entitled to an Extension of Time and payment of the Cost Plus Profit reasonably incurred as a result of such suspension and subsequent remobilization.", "minit": "Safran may suspend if it disagrees with an IAG clarification, or upon any payment issue.", "miagf": "Works to continue during disputes; suspension only for undisputed overdue payments.", "sconc": "Continuity of works is not protected during disagreements.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T14", "topic": "Single-point responsibility and interfaces", "prio": "Medium", "scope": "Common", "mref": "S14", "miag": "Safran sole responsible party for interfaces, with binding RACI / Responsibility Matrix (draft: IAG must demonstrate design integration).", "mgiven": "", "mst": "Accepted", "mgap": "None. Safran confirms the paragraph is a remnant of a non-turnkey draft and can be removed.", "mprice": "", "mresp": "We agree. It is a Typo remaining from non-turnkey solution. The § can be removed. For Turnkey solution, it is well SAB responsibility to follow our own specification.", "minit": "IAG must actively demonstrate that the building design integrates Safran's specifications. Otherwise, Safran is entitled to an extension of time and cost. This differs from the Responsibility Matrix.", "miagf": "Safran as sole responsible party for interfaces, with a binding RACI / Responsibility Matrix.", "sconc": "Turnkey single-point responsibility is diluted, and interface issues become claims.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T15", "topic": "Limitation of liability", "prio": "Medium", "scope": "Common", "mref": "S15", "miag": "Mutual cap of 100% CP with market-standard carve-outs (draft: cap for Safran only; App. 3 excludes damage from use of the works).", "mgiven": "", "mst": "Accepted – material conditions", "mgap": "Agrees to delete the App. 3 'use of the works' exclusion (covered by 1.13); does not see imbalance in 21.2. Mutual cap and carve-outs not addressed.", "mprice": "", "mresp": "The sentence of Appendix 3 should be removed. It is covered by 1.13. 21.2 is arbitration and we don’t see the unbalance…", "minit": "Liability cap applies to Safran only, and loss of use is excluded. Appendix 3 excludes liability for damage arising from use of the works, and arbitrators may award only monetary relief.", "miagf": "A mutual cap of 100% of the Contract Price with market-standard carve-outs.", "sconc": "The liability allocation is unbalanced and limited after delivery.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}, {"id": "T16", "topic": "General provisions and drafting consistency", "prio": "Low", "scope": "Common", "mref": "S16", "miag": "Order of precedence favouring the Contract and Employer's Requirements; FIDIC review periods; RFP insurance limits (draft: ER last, short deemed approvals, all taxes to IAG).", "mgiven": "", "mst": "Not accepted", "mgap": "Order of precedence not accepted: Compliance and Responsibility Matrices to rank right after the Contract; Employer's Requirements never prioritised. Other drafting items not addressed.", "mprice": "", "mresp": "NO. They are Compliance Matrix and Responsibility Matrix that are in the head of priorities after the Contract. The Employer Requirement is never placed as priority.", "minit": "Employer's Requirements rank last in the order of precedence. There are short deemed-approval periods, no insurance limits, all taxes are allocated to IAG, and there are several broken cross-references.", "miagf": "An order of precedence favouring the contract and the Employer's Requirements, FIDIC review periods, and the insurance limits set out in the RFP.", "sconc": "Ambiguities and inconsistencies that should be resolved before signature.", "sst": "Not raised", "sref": "", "siag": "", "sgap": "", "sresp": "", "sinit": "", "siagf": ""}];
+const KPIS = {"T01": [{"k": "Governing law", "m": {"init": "Belgian law", "iag": "Spanish law", "resp": "Accepted", "st": "A", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Forum", "m": {"init": "ICC arbitration, Paris", "iag": "Madrid forum", "resp": "Accepted", "st": "A", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Language", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Local regulation", "m": {"init": "N/A", "iag": "Spain as 'Country', with compliance with Spanish regulations", "resp": "Not addressed", "st": "ND", "why": "Drafting point: confirm Spain as 'Country' in the contract and remove remaining Cyprus references.", "rev": ""}, "s": null, "diff": ""}], "T02": [{"k": "Time for Completion", "m": {"init": "Preliminary programme, updated after signature", "iag": "Firm at signature", "resp": "Not addressed", "st": "ND", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Rate", "m": {"init": "Monthly scale", "iag": "0.5% CP / week", "resp": "0.1% CP / week", "st": "CP", "why": "One fifth of IAG's rate.", "rev": ""}, "s": null, "diff": ""}, {"k": "Cap", "m": {"init": "€1M (≈ 1.8% CP)", "iag": "12.5% CP", "resp": "4% CP", "st": "CP", "why": "About a third of IAG's cap.", "rev": "10% CP."}, "s": null, "diff": ""}, {"k": "Grace period", "m": {"init": "4 months", "iag": "≤ 1 month", "resp": "Symmetrical with Employer-delay grace (up to 4 months)", "st": "CP", "why": "Up to 4 months, vs ≤ 1 month requested.", "rev": ""}, "s": null, "diff": ""}, {"k": "Interim milestone damages", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Remedy after cap", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}], "T03": [{"k": "Duration", "m": {"init": "2 years", "iag": "24 months", "resp": "2 years", "st": "A", "why": "", "rev": "36 months from Taking-Over of the complete facility."}, "s": null, "diff": ""}, {"k": "Start date", "m": {"init": "Acceptance, or 2 months from delivery", "iag": "Taking-Over", "resp": "Taking-Over, or 2 years 2 months from notice of Tests on Completion, whichever first", "st": "AC2", "why": "The period can start running before Taking-Over.", "rev": ""}, "s": null, "diff": ""}, {"k": "Scope", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Restart", "m": {"init": "N/A", "iag": "12 months for repaired / replaced parts", "resp": "Extension under Sub-Clause 11.3 (no cap stated)", "st": "AC1", "why": "Mechanism accepted through FIDIC 11.3; length and cap not specified.", "rev": "12 months per item, max 60 months. Within the 36-month warranty, a part that fails 3 times must be replaced free of charge ('troublemaker' clause)."}, "s": null, "diff": ""}], "T04": [{"k": "Price basis", "m": {"init": "Adjustable (steel index and tariffs)", "iag": "Firm price", "resp": "CRU steel index maintained", "st": "NA", "why": "Safran keeps the index for raw-material hyperinflation.", "rev": ""}, "s": null, "diff": ""}, {"k": "Delivery terms", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Tariffs and duties", "m": {"init": "Separate clause in App. 3, prevailing over the contract", "iag": "Within firm price", "resp": "Kept as a separate topic", "st": "NA", "why": "Tariff clause in App. 3 maintained.", "rev": "Adjustment mechanism and cap to be agreed before contract signature, making clear that they are not transferable to IET (IAG Engine Tech)."}, "s": null, "diff": ""}, {"k": "Adjustment mechanism, if retained", "m": {"init": "Upward only, > 20% steel index, cap 10% CP", "iag": "Two-way, open-book, cap 3% CP", "resp": "Not addressed", "st": "ND", "why": "", "rev": ""}, "s": null, "diff": "", "so": true}], "T05": [{"k": "Instruction", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": "Written instruction; price and time agreed beforehand. For items that experience shows are likely to change, prices are pre-agreed in the contract (e.g. acoustic improvement of +5 dB at a fixed USD amount to be agreed)."}, "s": null, "diff": ""}, {"k": "Valuation and profit margin", "m": {"init": "Cost + 25% on all Variations (overheads in Cost)", "iag": "Appendix 3 rates; 5% profit (FIDIC)", "resp": "Cost + 25% maintained; Cost Plus could be removed if IAG prefers", "st": "CP", "why": "25% retained; alternative is to drop the Cost Plus method.", "rev": ""}, "s": null, "diff": ""}, {"k": "Schedule impact", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Audit", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}], "T06": [{"k": "Licence", "m": {"init": "Limited, non-transferable, 'strictly necessary'", "iag": "Perpetual, transferable, sub-licensable", "resp": "Not acceptable", "st": "NA", "why": "Safran keeps control of its IP; offers maintenance documents and DACS training instead.", "rev": ""}, "s": null, "diff": ""}, {"k": "Project IP", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Disclosure", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Software escrow", "m": {"init": "N/A", "iag": "DACS and engine-specific software", "resp": "Not addressed", "st": "ND", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Documentation", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}], "T07": [{"k": "Advance and APG", "m": {"init": "30% advance, no APG", "iag": "APG for full advance", "resp": "APG priced as option, reducing with deliveries", "st": "AC2", "why": "Extra cost to IAG.", "rev": "Advance of up to 10% CP, covered by a 100% Advance Payment Guarantee."}, "s": null, "diff": ""}, {"k": "Performance security", "m": {"init": "None", "iag": "10% CP", "resp": "10% priced as option; 5% after 1st LEAP correlation; released ≤ 56 days after Taking-Over notice", "st": "AC2", "why": "Extra cost and early release.", "rev": "5% of the amounts paid retained for 3 years (equivalent to the warranty period). 10% to Taking-Over, then 5% to Performance Certificate or 3 years from taking over, whichever comes last."}, "s": null, "diff": ""}, {"k": "Parent company guarantee", "m": {"init": "None", "iag": "Safran SA PCG", "resp": "Not provided", "st": "NA", "why": "Safran also requests security for IAG Engine Tech SL's payment obligations.", "rev": ""}, "s": null, "diff": ""}, {"k": "Payment milestones", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": "Milestone structure: base payments per payment milestone schedule (percentages TBD); final payments: 10% to Taking-Over, then 5% to Performance Certificate or 3 years from taking over, whichever comes last. 5% deferred performance-based payment over 5 years (1% per year), contingent on the successful Taking-Over condition (see T08)."}, "s": null, "diff": ""}, {"k": "Cost of securities", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}], "T08": [{"k": "Performance guarantees", "m": {"init": "None", "iag": "Annex: capacity, accuracy, acoustic limits", "resp": "Guarantees LEAP correlation capability; acoustic maps only", "st": "CP", "why": "No guarantee annex; acoustic approval stays with IAG.", "rev": "Schedule of Performance Guarantees covering capacity, measurement accuracy, nxDAS, aerodynamics, 55 dB(A) at a defined point and emissions."}, "s": null, "diff": ""}, {"k": "Taking-Over condition", "m": {"init": "Not linked to correlation", "iag": "After LEAP-1A and LEAP-1B correlation", "resp": "Taking-Over before correlation; correlation as Test after Completion", "st": "NA", "why": "Correlation treated as IAG's responsibility.", "rev": "As initially proposed; successful Taking-Over is a condition of the 5% deferred performance-based payment (see T07)."}, "s": null, "diff": ""}, {"k": "Deemed Taking-Over", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": "Not accepted. The schedule and Taking-Over provisions must tie Safran to dependencies outside its control (availability of correlation engines, OEM participation, test crews, required approvals); Safran cannot disclaim responsibility for third parties. Linked to the 5% deferred performance-based payment (see T07)."}, "s": null, "diff": ""}, {"k": "Performance Damages", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}], "T09": [{"k": "Permitting inputs", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Long-stop date", "m": {"init": "Safran may terminate if no permit", "iag": "Mutual long-stop date", "resp": "Safran draft Sub-Clause 16.2.1(j) maintained", "st": "NA", "why": "", "rev": "18 months, mutual, no loss of profit."}, "s": null, "diff": ""}, {"k": "Loss of profit", "m": {"init": "Payable", "iag": "None", "resp": "Not addressed", "st": "ND", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Phased notice to proceed", "m": {"init": "N/A", "iag": "Linked to permit milestones", "resp": "Not addressed", "st": "ND", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Termination for convenience", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Termination for delay or default", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}], "T10": [{"k": "Liability basis", "m": {"init": "Gross negligence or wilful misconduct", "iag": "Negligence", "resp": "Engines under Employer's insurance; open to discussion", "st": "NA", "why": "", "rev": "Safran accepts responsibility for direct physical damage to engines and test articles caused by its proven negligence or by any proven defect, malfunction or abnormal failure of the equipment, systems or works supplied by Safran, during a testing period to be agreed by the Parties. Such damage shall be compensated by Safran, subject to a mutually agreed per-event liability limit consistent with commercially available insurance."}, "s": null, "diff": ""}, {"k": "Per-event limit", "m": {"init": "N/A", "iag": "Specific sub-cap", "resp": "Not accepted (engines under Employer's insurance)", "st": "NA", "why": "", "rev": "Mutually agreed per-event liability limit consistent with commercially available insurance (see Liability basis)."}, "s": null, "diff": ""}, {"k": "Insurance", "m": {"init": "IAG insures", "iag": "Safran insurance", "resp": "Not accepted (higher cost for IAG)", "st": "NA", "why": "", "rev": ""}, "s": null, "diff": ""}], "T11": [{"k": "Compensation basis", "m": {"init": "€75k/month plus daily rates, uncapped", "iag": "Rates as sole remedy", "resp": "Not addressed", "st": "ND", "why": "", "rev": "Documented costs only (idle resources, storage), with duty to mitigate."}, "s": null, "diff": ""}, {"k": "Cap", "m": {"init": "Uncapped", "iag": "2–3% CP", "resp": "Up to 4% CP (symmetrical with Delay Damages)", "st": "CP", "why": "", "rev": "2% CP, sole remedy."}, "s": null, "diff": ""}, {"k": "Grace period", "m": {"init": "2 months", "iag": "Symmetrical", "resp": "Symmetrical, up to 4 months", "st": "AC2", "why": "Symmetry accepted, but at 4 months.", "rev": ""}, "s": null, "diff": "", "so": true}, {"k": "Weather", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Employer's suspension", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}], "T12": [{"k": "Title", "m": {"init": "At Taking-Over", "iag": "On payment or delivery, whichever earlier", "resp": "Kept by Safran until Taking-Over", "st": "NA", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Risk", "m": {"init": "N/A", "iag": "With Safran until Taking-Over", "resp": "IAG stores and insures delivered equipment", "st": "NA", "why": "", "rev": ""}, "s": null, "diff": ""}], "T13": [{"k": "Works during disputes", "m": {"init": "Suspension on any disagreement", "iag": "Continue", "resp": "Suspension only for undisputed amounts", "st": "A", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Suspension trigger", "m": {"init": "Any payment issue", "iag": "Undisputed overdue payments", "resp": "Undisputed unpaid amounts, after 21 days' notice", "st": "AC1", "why": "", "rev": "Only for undisputed amounts more than 42 days overdue, after notice."}, "s": null, "diff": ""}, {"k": "Compensation for suspension", "m": {"init": "N/A", "iag": "N/A", "resp": "Extension of Time plus Cost Plus Profit", "st": "AC2", "why": "Additional entitlement requested by Safran.", "rev": ""}, "s": null, "diff": "", "so": true}], "T14": [{"k": "Design and interfaces", "m": {"init": "IAG must demonstrate integration", "iag": "Safran solely responsible", "resp": "Accepted", "st": "A", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "RACI matrix", "m": {"init": "Inconsistent with draft", "iag": "Binding RACI", "resp": "Accepted (paragraph removed)", "st": "A", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Design errors", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}], "T15": [{"k": "Liability cap", "m": {"init": "Safran only", "iag": "100% CP, mutual", "resp": "Not addressed", "st": "ND", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Carve-outs", "m": {"init": "N/A", "iag": "Market standard", "resp": "Not addressed", "st": "ND", "why": "", "rev": "Closed list: fraud, wilful misconduct, gross negligence, death or injury, third-party claims, IP infringement, breach of confidentiality, abandonment and insured amounts."}, "s": null, "diff": ""}, {"k": "Delay and Performance Damages", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Indirect loss", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "'Use of works' exclusion", "m": {"init": "In Appendix 3", "iag": "Removed", "resp": "Accepted", "st": "A", "why": "", "rev": ""}, "s": null, "diff": "", "so": true}], "T16": [{"k": "Order of precedence", "m": {"init": "Employer's Requirements last", "iag": "Contract and Employer's Requirements first", "resp": "Compliance and Responsibility Matrices after Contract", "st": "NA", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Review periods", "m": {"init": "Short deemed approvals", "iag": "FIDIC periods", "resp": "Not addressed", "st": "ND", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Insurance", "m": {"init": "No limits", "iag": "RFP limits", "resp": "Not addressed", "st": "ND", "why": "", "rev": ""}, "s": null, "diff": ""}, {"k": "Taxes", "nr": true, "m": {"init": "", "iag": "", "resp": "", "st": "", "why": "", "rev": ""}, "s": null, "diff": ""}]};
+const PAY = [["Advance on signature of the purchase order (ARO)", null, "TBD"], ["Start of manufacturing of the spiders", "TBD", "TBD"], ["Start of foundations", "TBD", "TBD"], ["Final installation drawings", "TBD", "TBD"], ["Thrust stand FAT", "TBD", "TBD"], ["LEAP-1A / LEAP-1B adapters ready for delivery", "TBD", "TBD"], ["Equipment installation completed", "TBD", "TBD"], ["Static and dynamic commissioning", "TBD", "TBD"], ["Final acceptance", "TBD", "TBD"]];
+const EXPL = {"CL": {"T01": "Sub-Clause 1.4 (Law and Language); Clause 21 (Disputes and Arbitration)", "T02": "Sub-Clauses 8.2 (Time for Completion), 8.3 (Programme), 8.8 (Delay Damages)", "T03": "Clause 11 (Defects after Taking Over); Sub-Clause 11.3 (Extension of Defects Notification Period)", "T04": "Sub-Clauses 13.6 (Adjustments for Changes in Laws), 13.7 (Adjustments for Changes in Cost), 14.1 (The Contract Price)", "T05": "Clause 13 (Variations and Adjustments); Sub-Clause 13.3 (Variation Procedure)", "T06": "Sub-Clauses 1.10 (Employer's Use of Contractor's Documents), 17.3 (Intellectual and Industrial Property Rights)", "T07": "Sub-Clauses 4.2 (Performance Security), 14.2 (Advance Payment), 14.9 (Release of Retention Money)", "T08": "Clause 9 (Tests on Completion); Clause 10 (Employer's Taking Over); Clause 12 (Tests after Completion)", "T09": "Sub-Clause 1.13 (Compliance with Laws); Clause 15 (Termination by Employer), incl. 15.5 (Termination for Employer's Convenience); Clause 16 (Suspension and Termination by Contractor)", "T10": "Clause 17 (Care of the Works and Indemnities); Clause 19 (Insurance)", "T11": "Sub-Clauses 8.5 (Extension of Time), 8.9–8.13 (Employer's Suspension)", "T12": "Sub-Clauses 7.7 (Ownership of Plant and Materials), 17.1 (Responsibility for Care of the Works)", "T13": "Sub-Clause 16.1 (Suspension by Contractor)", "T14": "Sub-Clause 4.1 (Contractor's General Obligations); Clause 5 (Design)", "T15": "Sub-Clause 1.14 (Limitation of Liability)", "T16": "Sub-Clauses 1.5 (Priority of Documents), 1.7 (Assignment); Clause 19 (Insurance)"}, "W": {"T01": {"Governing law": "The national legal system under which the contract is interpreted and enforced (in Safran's draft, Belgian law; in IAG's proposal, Spanish law).", "Forum": "The body and place where disputes under the contract are decided: national courts or an arbitration institution (e.g. ICC, CIAM), and the city where proceedings take place.", "Language": "The language in which the contract is written and in which notices, correspondence and project documents are issued.", "Local regulation": "The contractual definition of the 'Country' where the works are carried out and of the 'Laws' the contractor must comply with, i.e. Spanish national rules plus those of the Comunidad de Madrid and the municipality (e.g. LOE and CTE)."}, "T02": {"Time for Completion": "The contractual period or date by which the contractor must complete the whole facility so that it can be taken over by IAG.", "Rate": "The amount the contractor must pay IAG for each period of delay beyond the Time for Completion, expressed as a percentage of the Contract Price (CP) per week or as a fixed amount per day or month.", "Cap": "The maximum total amount of Delay Damages the contractor can be required to pay, expressed as a percentage of the Contract Price or as a fixed sum.", "Grace period": "A period after the Time for Completion during which delay does not give rise to Delay Damages.", "Interim milestone damages": "Delay Damages applied to intermediate project milestones (in IAG's proposal: delivery of engine adapters, start of commissioning and successful correlation), in addition to the final completion date.", "Remedy after cap": "What IAG is entitled to once Delay Damages reach the cap: either nothing further (damages as 'sole and exclusive remedy') or the right to terminate the contract and claim damages."}, "T03": {"Duration": "The length of the warranty period (the Defects Notification Period, DNP) during which the contractor must remedy defects notified by IAG.", "Start date": "The event from which the warranty period starts to run, e.g. Taking-Over of the facility, acceptance, delivery of equipment or the start of the Tests on Completion.", "Scope": "What the warranty covers: only conformity of the supplied equipment with the contractor's technical proposal, or the whole turnkey facility, including its fitness for the purpose defined by IAG.", "Restart": "Whether a part that is repaired or replaced during the warranty receives a new warranty period of its own, and the maximum overall period that can result."}, "T04": {"Price basis": "Whether the Contract Price is a firm lump sum that does not change, or a price that can be adjusted after signature (for example for layout changes, cost indices or escalation).", "Delivery terms": "The Incoterm that defines where the equipment is delivered and which costs are included in the price: under DAP, unloading, customs brokerage and duties are excluded; under DDP La Muñoza, delivery to site with all import costs is included.", "Tariffs and duties": "Customs tariffs and import duties on equipment brought into Spain, and which party pays them, including tariffs introduced or changed after the offer.", "Adjustment mechanism, if retained": "The formula by which the price would change if an adjustment clause is kept: the trigger (e.g. a rise of more than 20% in the CRU steel index), whether it works upwards only or in both directions, the evidence required and the maximum adjustment."}, "T05": {"Instruction": "The procedure for ordering a Variation (a change to the scope of works): who can order it, in what form (written instruction) and whether price and time must be agreed before the work is carried out.", "Valuation and profit margin": "How the price of a Variation is calculated: by applying rates agreed in the contract (Schedule of Rates) or on the contractor's actual cost plus a profit percentage (Cost Plus Profit).", "Schedule impact": "How the effect of a Variation on the programme is determined and whether it leads to an extension of the Time for Completion.", "Audit": "IAG's right to inspect the contractor's books and records to verify costs charged for Variations and claims ('open-book')."}, "T06": {"Licence": "The permission IAG receives to use the contractor's designs, documents and software that remain the contractor's property: its duration, whether it can be revoked, and whether it can be transferred within IAG Group or sub-licensed to third parties.", "Project IP": "Ownership of the documents and data created specifically for this project, such as building design, as-built documentation and BIM models ('foreground IP').", "Disclosure": "Whether IAG may share the contractor's documents with third parties (advisers, maintainers, insurers) without the contractor's prior consent, and under what confidentiality conditions.", "Software escrow": "An arrangement under which the source code of key software (DACS and engine-specific software) is deposited with an independent agent and released to IAG in defined events such as the contractor's insolvency or end of support.", "Documentation": "The form in which project documents are handed over to IAG: native editable files and/or PDF."}, "T07": {"Advance and APG": "The payment made to the contractor at the start of the contract (advance payment), and the Advance Payment Guarantee: a bank guarantee that allows IAG to recover the advance if the contractor fails to perform.", "Performance security": "A bank guarantee (performance bond), payable on first demand, that IAG can call if the contractor fails to fulfil the contract, including its amount and how it is reduced or released after Taking-Over.", "Parent company guarantee": "A guarantee given by the contractor's parent company (e.g. Safran SA for Safran Aero Boosters SA) that it will answer for the contractor's obligations.", "Payment milestones": "The schedule of payments to the contractor during the project, linked to progress events, including any amounts retained until Taking-Over or until the Performance Certificate.", "Cost of securities": "Whether the cost of issuing the bank guarantees is included in the Contract Price or charged to IAG separately."}, "T08": {"Performance guarantees": "Measurable values the completed facility must achieve and demonstrate in tests (e.g. test capacity, measurement accuracy, data acquisition system, aerodynamics, noise level at a defined point, emissions).", "Taking-Over condition": "The conditions that must be met before IAG formally takes over the facility; in IAG's proposal, these include successful correlation of the cell for CFM LEAP-1A and LEAP-1B engines and compliance with acoustic limits.", "Deemed Taking-Over": "A provision under which the facility is treated as taken over even if the Taking-Over conditions have not been met, for example after a set period or when delays are due to causes outside the contractor's control.", "Performance Damages": "Amounts the contractor pays IAG when the facility does not reach a guaranteed performance value."}, "T09": {"Permitting inputs": "The technical documents and support the contractor must provide so that IAG can apply for and obtain the permits needed to build and operate the facility (e.g. building, environmental and acoustic studies).", "Long-stop date": "A deadline after which, if the necessary permits have not been obtained, either party may terminate the contract.", "Loss of profit": "Whether, when the contract ends early (for lack of permits or at IAG's convenience), the contractor is entitled to the profit it would have earned on the work not performed.", "Phased notice to proceed": "Authorisation of the works in stages: first a limited notice to proceed for design and permitting activities, and a full notice to proceed for construction once the permits are obtained.", "Termination for convenience": "IAG's right to end the contract without the contractor being at fault, after a notice period, paying for work done.", "Termination for delay or default": "The circumstances in which the contract can be terminated because of delay or failure to perform, and the notice and cure periods that apply before termination."}, "T10": {"Liability basis": "The standard of fault under which the contractor is liable for damage to customer engines and test articles while they are in the test cell: simple negligence, or only gross negligence or wilful misconduct.", "Per-event limit": "The maximum amount the contractor pays for damage to engines or test articles arising from a single incident (sub-cap).", "Insurance": "Which party's insurance covers engines and test articles while in the contractor's care, custody and control, whether IAG is an additional insured, and whether insurers waive their right to claim against IAG (waiver of subrogation)."}, "T11": {"Compensation basis": "The basis on which the contractor is compensated when the delay is caused by IAG: reimbursement of documented costs (idle resources, storage) or pre-set rates per month or per day.", "Cap": "The maximum total compensation IAG pays the contractor for delays attributable to IAG, expressed as a percentage of the Contract Price.", "Grace period": "A period of delay attributable to IAG during which no compensation is due to the contractor.", "Weather": "The conditions under which adverse weather entitles the contractor to an extension of time.", "Employer's suspension": "IAG's right under the FIDIC conditions to instruct the contractor to suspend all or part of the works."}, "T12": {"Title": "The moment at which ownership of plant and materials passes from the contractor to IAG (e.g. on payment, on delivery to site, or at Taking-Over).", "Risk": "Which party bears the risk of loss of or damage to plant, materials and works before Taking-Over, and therefore must store, protect and insure them."}, "T13": {"Works during disputes": "Whether the contractor must continue performing the works while a disagreement with IAG is being resolved.", "Suspension trigger": "The situation in which the contractor may suspend the works for non-payment: which amounts (disputed or undisputed), how long overdue and after what notice.", "Compensation for suspension": "What the contractor is entitled to when it suspends the works lawfully: extension of time, reimbursement of costs and, in Safran's proposal, profit."}, "T14": {"Design and interfaces": "Which party is responsible for the overall design of the facility and for the interfaces between building, equipment and engines, so that they work together as a single system.", "RACI matrix": "A matrix that assigns, for each project activity, who is Responsible, Accountable, Consulted and Informed, and whether it is binding as part of the contract.", "Design errors": "Whether, when an error in the contractor's design is found, the contractor must correct the works themselves or only the design documents."}, "T15": {"Liability cap": "The maximum total amount a party can be liable for under the contract, expressed as a percentage of the Contract Price, and whether it applies to the contractor only or to both parties.", "Carve-outs": "Types of liability excluded from the liability cap, so that they are not limited by it (e.g. fraud, wilful misconduct, gross negligence, death or injury, third-party claims, IP infringement, breach of confidentiality, abandonment).", "Delay and Performance Damages": "How Delay Damages and Performance Damages are treated under the liability regime: whether they could be considered indirect loss, and whether they count towards the overall cap.", "Indirect loss": "The exclusion, for one or both parties, of liability for indirect or consequential loss, such as loss of profit or loss of use.", "'Use of works' exclusion": "A clause in Appendix 3 of Safran's draft under which Safran is not liable for damage arising from the use of the works."}, "T16": {"Order of precedence": "The ranking that decides which contract document prevails when two documents conflict (e.g. contract conditions, IAG's Employer's Requirements, responsibility matrices, the contractor's proposal).", "Review periods": "The time IAG has to review and comment on documents submitted by the contractor, and whether IAG's silence within that time counts as approval (deemed approval).", "Insurance": "The insurances the contractor must hold for the project (e.g. construction all risks, aviation and general third-party liability, professional indemnity) and their minimum limits.", "Taxes": "Which taxes, levies and duties are included in the Contract Price and which, if any, are payable by IAG in addition (e.g. Spanish VAT)."}}, "F": {"T01": {"Governing law": {"kind": "E", "ref": "Sub-Clause 1.4 (Law and Language)"}, "Forum": {"kind": "E", "ref": "Clause 21 (Disputes and Arbitration)"}, "Language": {"kind": "E", "ref": "Sub-Clause 1.4 (Law and Language)"}, "Local regulation": {"kind": "R", "ref": "Sub-Clause 1.13 (Compliance with Laws)"}}, "T02": {"Time for Completion": {"kind": "E", "ref": "Sub-Clause 8.2 (Time for Completion)"}, "Rate": {"kind": "E", "ref": "Sub-Clause 8.8 (Delay Damages)"}, "Cap": {"kind": "E", "ref": "Sub-Clause 8.8 (Delay Damages)"}, "Grace period": {"kind": "R", "ref": "Sub-Clause 8.8 (Delay Damages)"}, "Interim milestone damages": {"kind": "R", "ref": "Sub-Clause 8.8 (Delay Damages)"}, "Remedy after cap": {"kind": "R", "ref": "Sub-Clause 8.8 (Delay Damages)"}}, "T03": {"Duration": {"kind": "R", "ref": "Clause 11 (Defects after Taking Over)"}, "Start date": {"kind": "R", "ref": "Clause 11 (Defects after Taking Over)"}, "Scope": {"kind": "R", "ref": "Clause 11 (Defects after Taking Over)"}, "Restart": {"kind": "E", "ref": "Sub-Clause 11.3 (Extension of Defects Notification Period)"}}, "T04": {"Price basis": {"kind": "E", "ref": "Sub-Clause 14.1 (The Contract Price)"}, "Delivery terms": {"kind": "R", "ref": "Sub-Clause 14.1 (The Contract Price)"}, "Tariffs and duties": {"kind": "E", "ref": "Sub-Clause 13.6 (Adjustments for Changes in Laws)"}, "Adjustment mechanism, if retained": {"kind": "E", "ref": "Sub-Clause 13.7 (Adjustments for Changes in Cost)"}}, "T05": {"Instruction": {"kind": "E", "ref": "Sub-Clause 13.3 (Variation Procedure)"}, "Valuation and profit margin": {"kind": "R", "ref": "Sub-Clause 13.3 (Variation Procedure)"}, "Schedule impact": {"kind": "R", "ref": "Sub-Clause 13.3 (Variation Procedure)"}, "Audit": {"kind": "R", "ref": "Clause 13 (Variations and Adjustments)"}}, "T06": {"Licence": {"kind": "E", "ref": "Sub-Clause 1.10 (Employer's Use of Contractor's Documents); Sub-Clause 17.3 (Intellectual and Industrial Property Rights)"}, "Project IP": {"kind": "E", "ref": "Sub-Clause 17.3 (Intellectual and Industrial Property Rights)"}, "Disclosure": {"kind": "R", "ref": "Sub-Clause 1.10 (Employer's Use of Contractor's Documents)"}, "Software escrow": {"kind": "R", "ref": "Sub-Clause 17.3 (Intellectual and Industrial Property Rights)"}, "Documentation": {"kind": "E", "ref": "Sub-Clause 1.10 (Employer's Use of Contractor's Documents)"}}, "T07": {"Advance and APG": {"kind": "E", "ref": "Sub-Clause 14.2 (Advance Payment)"}, "Performance security": {"kind": "E", "ref": "Sub-Clause 4.2 (Performance Security)"}, "Parent company guarantee": {"kind": "R", "ref": "Sub-Clause 4.2 (Performance Security)"}, "Payment milestones": {"kind": "R", "ref": "Sub-Clause 14.9 (Release of Retention Money)"}, "Cost of securities": {"kind": "R", "ref": "Sub-Clause 4.2 (Performance Security)"}}, "T08": {"Performance guarantees": {"kind": "R", "ref": "Clause 9 (Tests on Completion)"}, "Taking-Over condition": {"kind": "E", "ref": "Clause 10 (Employer's Taking Over)"}, "Deemed Taking-Over": {"kind": "E", "ref": "Clause 10 (Employer's Taking Over)"}, "Performance Damages": {"kind": "R", "ref": "Clause 9 (Tests on Completion); Clause 12 (Tests after Completion)"}}, "T09": {"Permitting inputs": {"kind": "R", "ref": "Sub-Clause 1.13 (Compliance with Laws)"}, "Long-stop date": {"kind": "R", "ref": "Clause 15 (Termination by Employer); Clause 16 (Suspension and Termination by Contractor)"}, "Loss of profit": {"kind": "R", "ref": "Sub-Clause 15.5 (Termination for Employer's Convenience)"}, "Phased notice to proceed": {"kind": "R", "ref": "Sub-Clause 1.13 (Compliance with Laws)"}, "Termination for convenience": {"kind": "E", "ref": "Sub-Clause 15.5 (Termination for Employer's Convenience)"}, "Termination for delay or default": {"kind": "E", "ref": "Clause 15 (Termination by Employer)"}}, "T10": {"Liability basis": {"kind": "R", "ref": "Clause 17 (Care of the Works and Indemnities)"}, "Per-event limit": {"kind": "R", "ref": "Clause 17 (Care of the Works and Indemnities)"}, "Insurance": {"kind": "E", "ref": "Clause 19 (Insurance)"}}, "T11": {"Compensation basis": {"kind": "R", "ref": "Sub-Clause 8.5 (Extension of Time); Sub-Clauses 8.9–8.13 (Employer's Suspension)"}, "Cap": {"kind": "R", "ref": "Sub-Clause 8.5 (Extension of Time); Sub-Clauses 8.9–8.13 (Employer's Suspension)"}, "Grace period": {"kind": "R", "ref": "Sub-Clause 8.5 (Extension of Time); Sub-Clauses 8.9–8.13 (Employer's Suspension)"}, "Weather": {"kind": "R", "ref": "Sub-Clause 8.5 (Extension of Time)"}, "Employer's suspension": {"kind": "E", "ref": "Sub-Clauses 8.9–8.13 (Employer's Suspension)"}}, "T12": {"Title": {"kind": "E", "ref": "Sub-Clause 7.7 (Ownership of Plant and Materials)"}, "Risk": {"kind": "E", "ref": "Sub-Clause 17.1 (Responsibility for Care of the Works)"}}, "T13": {"Works during disputes": {"kind": "R", "ref": "Sub-Clause 16.1 (Suspension by Contractor)"}, "Suspension trigger": {"kind": "E", "ref": "Sub-Clause 16.1 (Suspension by Contractor)"}, "Compensation for suspension": {"kind": "R", "ref": "Sub-Clause 16.1 (Suspension by Contractor)"}}, "T14": {"Design and interfaces": {"kind": "E", "ref": "Sub-Clause 4.1 (Contractor's General Obligations); Clause 5 (Design)"}, "RACI matrix": {"kind": "R", "ref": "Sub-Clause 4.1 (Contractor's General Obligations)"}, "Design errors": {"kind": "E", "ref": "Clause 5 (Design)"}}, "T15": {"Liability cap": {"kind": "E", "ref": "Sub-Clause 1.14 (Limitation of Liability)"}, "Carve-outs": {"kind": "E", "ref": "Sub-Clause 1.14 (Limitation of Liability)"}, "Delay and Performance Damages": {"kind": "R", "ref": "Sub-Clause 1.14 (Limitation of Liability)"}, "Indirect loss": {"kind": "E", "ref": "Sub-Clause 1.14 (Limitation of Liability)"}, "'Use of works' exclusion": {"kind": "R", "ref": "Sub-Clause 1.14 (Limitation of Liability)"}}, "T16": {"Order of precedence": {"kind": "E", "ref": "Sub-Clause 1.5 (Priority of Documents)"}, "Review periods": {"kind": "R", "ref": "Clause 5 (Design)"}, "Insurance": {"kind": "E", "ref": "Clause 19 (Insurance)"}, "Taxes": {"kind": "R", "ref": "Sub-Clause 14.1 (The Contract Price)"}}}};
+const ST = [
+  {k:"Accepted",s:"A",short:"Accepted",score:1},
+  {k:"Accepted – minor conditions",s:"AC1",short:"Minor conditions",score:.75},
+  {k:"Accepted – material conditions",s:"AC2",short:"Material conditions",score:.5},
+  {k:"Counter-proposal",s:"CP",short:"Counter-proposal",score:.25},
+  {k:"Not accepted",s:"NA",short:"Not accepted",score:0},
+  {k:"Not raised",s:"NR",short:"Not raised",score:null}
+];
+const byK=Object.fromEntries(ST.map(s=>[s.k,s]));
+const W0={Critical:3,Medium:2,Low:1}; let W={...W0};
+const base=DATA.map(t=>({m:t.mst,s:t.sst})); let cur=base.map(b=>({...b}));
+let view="summary", filt="all", incB=false, selIdx=1, bf={prio:"all",open:false,b:true}, openCards=new Set();
+const NAME={m:"Safran",s:"Bidder B"}, COL={m:"var(--mds)",s:"var(--saf)"};
+const pct=v=>v==null||isNaN(v)?"–":Math.round(v*100)+"%";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stMark=(st,lbl)=>`<span class="st s-${st.s}"><i></i>${lbl??st.short}</span>`;
+
+function scores(who,allTopics){
+  let num=0,den=0; const byP={Critical:[],Medium:[],Low:[]}, cnt={};
+  DATA.forEach((t,i)=>{ if(t.scope!=="Common"&&!allTopics) return;
+    const st=byK[cur[i][who]]; cnt[st.s]=(cnt[st.s]||0)+1; if(st.score==null) return;
+    num+=st.score*W[t.prio]; den+=W[t.prio]; byP[t.prio].push(st.score); });
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  return {w:den?num/den:null,p:{Critical:avg(byP.Critical),Medium:avg(byP.Medium),Low:avg(byP.Low)},cnt};
+}
+
+/* ---------- hero ---------- */
+let heroReady=false;
+function renderHero(){
+  const m=scores("m"), s=scores("s"), order=["A","AC1","AC2","CP","NA"];
+  const lbl={A:"accepted",AC1:"minor conditions",AC2:"material conditions",CP:"counter-proposal",NA:"not accepted"};
+  const card=(who,sc)=>{const c=sc.cnt, tot=order.reduce((x,k)=>x+(c[k]||0),0);
+    return `<div class="who"><i style="background:${COL[who]}"></i>${NAME[who]}</div>
+    <div class="num">${Math.round(sc.w*100)}<small>%</small></div>
+    <div class="cap2">Weighted alignment with IAG's positions · 16 topics</div>
+    <div class="stk">${order.filter(k=>c[k]).map(k=>`<div style="flex:${c[k]};background:var(--${k})" data-tip="${c[k]} of ${tot} ${lbl[k]}"></div>`).join("")}</div>
+    <div class="mix">${order.filter(k=>c[k]).map(k=>`<span><i style="background:var(--${k})"></i>${c[k]} ${lbl[k]}</span>`).join("")}</div>`};
+  scM.innerHTML=card("m",m); scS.innerHTML=card("s",s);
+  const a=heroReady?m.w:0, b=heroReady?s.w:0, lo=Math.min(a,b), hi=Math.max(a,b), d=Math.round(Math.abs(m.w-s.w)*100);
+  track.innerHTML=`<div><div class="line">
+      ${[0,25,50,75,100].map(g=>`<span class="tick" style="left:${g}%"></span>`).join("")}
+      <span class="gap" style="left:${lo*100}%;width:${(hi-lo)*100}%"></span>
+      <span class="lbl" style="left:${b*100}%;color:var(--saf)">${pct(s.w)}</span>
+      <span class="lbl" style="left:${a*100}%;color:var(--navy)">Safran ${pct(m.w)}</span>
+      <span class="p" style="left:${b*100}%;background:var(--saf)"></span>
+      <span class="p" style="left:${a*100}%;background:var(--mds)"></span></div>
+    <div class="axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div>
+    <div class="gapv"><b>${d}</b><span>points apart</span></div>`;
+  let changed=0; cur.forEach((c,i)=>{if(c.m!==base[i].m)changed++; if(c.s!==base[i].s)changed++});
+  const wchg=W.Critical!==W0.Critical||W.Medium!==W0.Medium||W.Low!==W0.Low;
+  sim.classList.toggle("on",changed>0||wchg);
+  simn.textContent=[changed?`${changed} status${changed>1?"es":""}`:"",wchg?"priority weights":""].filter(Boolean).join(" and ");
+}
+
+/* ---------- overview ---------- */
+const PRIOS=["Critical","Medium","Low"];
+function renderScale(){
+  scale.innerHTML=ST.filter(s=>s.s!=="NR").map(s=>`<div><div class="c" style="background:var(--${s.s})"></div><div class="t" style="color:var(--${s.s}t)">${s.short}</div><div class="p">${pct(s.score)}</div></div>`).join("");
+}
+function sel(i,who){
+  const t=DATA[i];
+  if(t.scope!=="Common"&&who==="s") return `<span class="mute">Not raised</span>`;
+  const st=byK[cur[i][who]], ch=cur[i][who]!==base[i][who];
+  const opts=ST.filter(s=>s.s!=="NR").map(s=>`<option value="${esc(s.k)}" ${s.k===cur[i][who]?"selected":""}>${s.short}</option>`).join("");
+  return `<span class="stw ${ch?"chg":""}" title="${ch?"Changed from assessed status":"Change status to simulate"}">${stMark(st)}<select data-i="${i}" data-w="${who}" aria-label="${NAME[who]} status for ${esc(t.topic)}">${opts}</select></span>`;
+}
+function renderPcards(){
+  const m=scores("m"), s=scores("s"), n={Critical:0,Medium:0,Low:0};
+  DATA.forEach(t=>{if(t.scope==="Common")n[t.prio]++});
+  pcards.innerHTML=PRIOS.map(p=>`<div class="pc ${p}"><div class="ph"><span class="pn">${p}</span><span class="pm">${n[p]} topic${n[p]!==1?"s":""} · weight ×${W[p]}</span></div>
+    ${[["m",m]].map(([w,sc])=>`<div class="br" data-tip="${NAME[w]} · ${p}: ${pct(sc.p[p])}"><span class="bl"><i style="background:${COL[w]}"></i>${NAME[w]}</span>
+      <span class="bv">${sc.p[p]==null?"–":Math.round(sc.p[p]*100)}<small>%</small></span>
+      <div class="mb"><b style="width:${(sc.p[p]||0)*100}%;background:${COL[w]}"></b></div></div>`).join("")}</div>`).join("");
+}
+const KST={A:"Accepted",AC1:"Minor conditions",AC2:"Material conditions",CP:"Counter-proposal",NA:"Not accepted",ND:"Not addressed"};
+let hl=null; // {i,k}
+const revCell=(v,x)=>!v||v==="Unchanged"?'<span class="unch">Unchanged</span>':`<span class="newp">${esc(v)}</span>`;
+function revSection(t,i){
+  const cols=KPIS[t.id]||[]; if(!cols.some(x=>x.m)) return "";
+  const isH=x=>hl&&hl.i===i&&hl.k===x.k?" hl":"";
+  return `<div class="bsec revsec"><div class="bt"><i class="d" style="background:var(--orange)"></i>IAG Reviewed Proposal<span class="ref">25 Nov 2026</span></div>
+    <div class="kwrap"><table class="kt rv"><colgroup><col class="rh">${cols.map(()=>"<col>").join("")}</colgroup>
+    <thead><tr><th>Key term</th>${cols.map(x=>`<th class="${x.m?"":"offh"}${isH(x)}" data-k="${esc(x.k)}">${kTerm(t,x)}${x.m?"":"<small>Not raised</small>"}</th>`).join("")}</tr></thead>
+    <tbody><tr class="rev"><th>IAG Reviewed Proposal<small>25 Nov 2026</small></th>${cols.map(x=>x.m?`<td class="${isH(x)}">${revCell(x.m.rev,x)}</td>`:`<td class="off${isH(x)}">—</td>`).join("")}</tr></tbody></table></div>
+    ${t.id==="T07"?payTable():""}</div>`;
+}
+function payTable(){
+  const f=v=>v==null?'<span class="na">–</span>':typeof v==="string"?esc(v):v.toFixed(1).replace(/\.0$/,"")+"%";
+  return `<details class="sub paysch"><summary>IAG reviewed payment schedule (25 Nov 2026)</summary>
+    <div class="kwrap" style="margin-top:8px"><table class="kt pay"><colgroup><col style="width:46px"><col><col style="width:170px"><col style="width:170px"></colgroup>
+    <thead><tr><th>No.</th><th>Payment milestone</th><th>% of construction scope</th><th>% of non-construction scope</th></tr></thead>
+    <tbody>${PAY.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td>${f(r[1])}</td><td>${f(r[2])}</td></tr>`).join("")}
+    <tr class="tot"><td></td><td>Total</td><td>${PAY.some(r=>typeof r[1]==="string")?"TBD":f(PAY.reduce((a,r)=>a+(r[1]||0),0))}</td><td>${PAY.some(r=>typeof r[2]==="string")?"TBD":f(PAY.reduce((a,r)=>a+r[2],0))}</td></tr></tbody></table></div></details>`;
+}
+function kTerm(t,x){return `<span class="kterm" tabindex="0" data-kt="${t.id}|${esc(x.k)}">${esc(x.k)}</span>`}
+function fidLine(t){const r=EXPL.CL[t.id]; return r?`<span class="fid">FIDIC SB: ${esc(r)}</span>`:""}
+
+function kpiTable(t,who){
+  const cols=KPIS[t.id]||[]; if(!cols.length) return "";
+  const nm=who==="m"?"Safran":"Bidder B", other=who==="m"?"Bidder B":"Safran", i=DATA.indexOf(t);
+  const isH=x=>hl&&hl.i===i&&hl.k===x.k?" hl":"";
+  const cell=v=>v==="N/A"?'<span class="na">N/A</span>':esc(v);
+  const grey=x=>`<td class="off${isH(x)}" title="Not raised with ${nm}">—</td>`;
+  const resp=x=>{ if(x.st==="A"){const extra=x.resp.replace(/^Accepted\s*/,"").replace(/^\((.*)\)$/,"$1"); return `<span class="ok"><b>✓</b>Accepted${extra?` <em>${esc(extra)}</em>`:""}</span>`}
+    if(x.st==="ND") return `<span class="kst s-ND"><i></i>Not addressed</span>`;
+    const r=(x.resp===KST[x.st]||x.resp==="Not acceptable")?"":esc(x.resp); return `<span class="kst s-${x.st}"><i></i>${KST[x.st]}</span>${r}`};
+  const why=cols.filter(x=>x[who]&&x[who].st!=="A");
+  return `<div class="kwrap"><table class="kt"><colgroup><col class="rh">${cols.map(()=>"<col>").join("")}</colgroup>
+    <thead><tr><th>Key term</th>${cols.map(x=>`<th class="${x[who]?"":"offh"}${isH(x)}" data-k="${esc(x.k)}">${kTerm(t,x)}${x[who]?"":`<small>Not raised with ${nm}</small>`}</th>`).join("")}</tr></thead>
+    <tbody><tr><th>${nm} initial proposal</th>${cols.map(x=>x[who]?`<td class="${isH(x)}">${cell(x[who].init)}</td>`:grey(x)).join("")}</tr>
+    <tr class="iag"><th>${who==="m"?"IAG Initial Proposal":"IAG proposal"}</th>${cols.map(x=>x[who]?`<td class="${isH(x)}">${cell(x[who].iag)}</td>`:grey(x)).join("")}</tr>
+    <tr class="resp"><th>${nm} response</th>${cols.map(x=>x[who]?`<td class="${isH(x)}">${resp(x[who])}</td>`:grey(x)).join("")}</tr>
+</tbody></table></div>
+`;
+}
+/* ---------- executive summary ---------- */
+let sf={prio:"all",open:false}, sOpenCl=new Set();
+const kMark=c=>!c?'<span class="na">N/A</span>':c.st==="A"?'<span class="ok"><b>✓</b>Accepted</span>':`<span class="kst s-${c.st}"><i></i>${KST[c.st]}</span>`;
+function renderSummary(){
+  const el=document.getElementById("view-summary");
+  const groups=[...PRIOS.map(p=>[p,DATA.map((t,i)=>i).filter(i=>DATA[i].scope==="Common"&&DATA[i].prio===p)]),["Raised only with this bidder",DATA.map((t,i)=>i).filter(i=>DATA[i].scope!=="Common")]];
+  const openK=x=>x.m&&!x.nr&&kStatus(DATA.find(d=>(KPIS[d.id]||[]).includes(x)),x)!=="A";
+  let body="", nk=0;
+  groups.forEach(([g,ids])=>{
+    if(sf.prio!=="all"&&g!==sf.prio) return;
+    let gh="";
+    ids.forEach(i=>{const t=DATA[i]; const ks=(KPIS[t.id]||[]).filter(x=>!sf.open||openK(x)); if(!ks.length) return;
+      nk+=ks.length;
+      const ex=sOpenCl.has(i);
+      gh+=`<tr class="cl${ex?" ex":""}" data-i="${i}" tabindex="0" aria-expanded="${ex}"><td><span class="car2"></span><span class="tid">${t.id}</span>${esc(t.topic)}<span class="kc">${ks.length} key term${ks.length!==1?"s":""}</span>${fidLine(t)}</td>
+        <td>${stMark(byK[cur[i].m])}</td></tr>`;
+      if(ex) gh+=ks.map(x=>`<tr class="kp" data-i="${i}" data-k="${esc(x.k)}" tabindex="0"><td><span class="kn">${kTerm(t,x)}</span></td>
+        <td class="${x.m?"":"off"}">${kMark(x.m&&!x.nr?{st:kStatus(t,x)}:null)}</td></tr>`).join("");
+    });
+    if(gh) body+=`<tr class="gr ${g.split(" ")[0]}"><td colspan="2"><b>${g}</b>${g==="Raised only with this bidder"?"Additional topics":"priority"}</td></tr>`+gh;
+  });
+  el.innerHTML=`<section><h2 class="sec">Executive summary</h2>
+    <p class="lead">Status of each clause and key term in Safran's response to IAG's positions. Select a clause to show its key terms, then select a key term to open it in the clause detail. Hover any key term to see what it means.</p>
+    <div class="toolbar"><div class="seg" id="sseg">${["all",...PRIOS].map(p=>`<button class="${sf.prio===p?"on":""}" data-f="${p}">${p==="all"?"All":p}</button>`).join("")}</div>
+      <label><input type="checkbox" id="sOpen" ${sf.open?"checked":""}> Open points only</label></div>
+    <div class="eswrap"><table class="es"><thead><tr><th>Clause / key term</th><th>Safran</th></tr></thead>
+    <tbody>${body||'<tr><td colspan="2" class="empty">No key terms match this filter.</td></tr>'}</tbody></table></div>
+    <p class="mute" style="margin-top:10px;font-size:12px">Clause rows show the clause-level status used in the score; Not addressed = raised by IAG, but no response from Safran. FIDIC references: FIDIC Silver Book 2017, as cited in IAG's key contract terms paper.</p></section>`;
+  el.querySelectorAll("#sseg button").forEach(b=>b.onclick=()=>{sf.prio=b.dataset.f;renderSummary()});
+  el.querySelector("#sOpen").onchange=e=>{sf.open=e.target.checked;renderSummary()};
+  el.querySelectorAll("tr.kp").forEach(r=>{const go=()=>goTo(+r.dataset.i,r.dataset.k); r.onclick=go; r.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}}});
+  el.querySelectorAll("tr.cl").forEach(r=>{const tg=()=>{const i=+r.dataset.i; sOpenCl.has(i)?sOpenCl.delete(i):sOpenCl.add(i); renderSummary(); const n=document.querySelector(`#view-summary tr.cl[data-i="${i}"]`); if(n) n.focus({preventScroll:true})};
+    r.onclick=e=>{if(e.target.closest("select"))return; tg()}; r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}}});
+}
+function goTo(i,k){
+  const t=DATA[i]; hl=k?{i,k}:null; filt="all";
+  fseg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.f==="all"));
+  
+  openOv.add(i); show("overview",true);
+  requestAnimationFrame(()=>{const d=topics.querySelector(`details.tc[data-i="${i}"]`); if(!d) return;
+    d.scrollIntoView({behavior:"smooth",block:"start"});
+    if(k){ d.querySelectorAll("th.hl").forEach(th=>th.scrollIntoView({block:"nearest",inline:"center"})); d.classList.add("flash"); setTimeout(()=>d.classList.remove("flash"),1600);} });
+}
+function annexBlock(t,who){
+  const nm="Safran";
+  const init=who==="m"?t.minit:t.sinit, iag=who==="m"?(t.miagf||t.miag):(t.siagf||t.siag);
+  const resp=t.mresp||"No comments: accepted as stated.", gap=who==="m"?t.mgap:t.sgap;
+  const p=v=>`<div class="v pre">${esc(v||"Not provided.")}</div>`;
+  const meta="IAG key contract terms paper";
+  return `<ol class="seq">
+    <li><div class="sh">${nm} initial proposal<span>Safran draft contract P28006-D</span></div>${p(init)}</li>
+    ${t.sconc?`<li class="concern"><div class="sh">Why IAG asked for a change</div><div class="v">${esc(t.sconc)}</div></li>`:""}
+    <li><div class="sh">IAG proposal<span>IAG key contract terms paper</span></div>${p(iag)}</li>
+    <li><div class="sh">${nm} response<span>${meta}</span></div>${p(resp)}</li>
+    <li class="open"><div class="sh">Open point</div><div class="v">${esc(gap)}</div></li></ol>`;
+}
+function bidderSection(t,who,i,withHead){
+  if(who==="s") return "";
+  const head=withHead?`<div class="bt"><i class="d" style="background:${COL[who]}"></i>${NAME[who]}${stMark(byK[cur[i][who]])}<span class="ref">${who==="m"?`Clause ${esc(t.mref)}`:`Point ${esc(t.sref)}`}</span></div>`:"";
+  return `<div class="bsec">${head}${kpiTable(t,who)}</div>`;
+}
+let openOv=new Set();
+function renderRows(){
+  let html=`<div class="colh"><span>Topic</span><span>Safran</span><span></span></div>`;
+  let any=false;
+  PRIOS.forEach(p=>{
+    if(filt!=="all"&&filt!==p) return;
+    const ids=DATA.map((t,i)=>i).filter(i=>DATA[i].prio===p&&(DATA[i].scope==="Common"||incB));
+    if(!ids.length) return; any=true;
+    html+=`<div class="gh ${p}"><b>${p}</b>${ids.length} topic${ids.length!==1?"s":""}</div>`;
+    html+=ids.map(i=>{const t=DATA[i];
+      const annex=`<details class="sub annex"><summary>Full detail (annex)</summary>
+        <h5><i style="background:var(--mds)"></i>Safran</h5>${annexBlock(t,"m")}
+</details>`;
+      return `<details class="tc" data-i="${i}" ${openOv.has(i)?"open":""}><summary><span><span class="tid">${t.id}</span><span class="tname">${esc(t.topic)}</span>${t.scope!=="Common"?'':""}${fidLine(t)}</span>
+        <span>${sel(i,"m")}</span><span class="car"></span></summary>
+        <div class="xbody">${convSection(t,i,true)}${annex}</div></details>`}).join("");
+  });
+  topics.innerHTML=(any?html:'<div class="empty">No topics match this filter.</div>')+'<p class="legend-foot">Hover any key term to see what it means.</p>';
+  topics.querySelectorAll("details.tc").forEach(d=>d.addEventListener("toggle",()=>{const i=+d.dataset.i; d.open?openOv.add(i):openOv.delete(i)}));
+  topics.querySelectorAll("details.tc>summary").forEach(sm=>sm.addEventListener("click",e=>{if(e.target.closest("select"))e.preventDefault()}));
+}
+function renderDetail(){}
+function prioBars(list,el,cols){
+  el.innerHTML=PRIOS.map(p=>`<div class="name">${p}<small>${list.n[p]} topic${list.n[p]!==1?"s":""}</small></div>
+    <div>${cols.map(([nm,v,c])=>`<div class="pb" data-tip="${nm} · ${p}: ${pct(v[p])}"><div class="tr"></div><div class="fl" style="width:${(v[p]||0)*100}%;background:${c}"></div><div class="vl" style="left:${(v[p]||0)*100}%">${pct(v[p])}</div></div>`).join("")}</div>`).join("");
+}
+
+/* ---------- bidder view ---------- */
+function renderBidder(){
+  const who=view, el=document.getElementById("view-bidder");
+  const idx=DATA.map((t,i)=>i).filter(i=>who==="m"||DATA[i].scope==="Common");
+  const sc=scores(who), scA=who==="m"?scores("m",true):sc;
+  const raised=idx.filter(i=>byK[cur[i][who]].score!=null), tot=raised.length, cnt={};
+  raised.forEach(i=>{const k=byK[cur[i][who]].s;cnt[k]=(cnt[k]||0)+1});
+  const order=["A","AC1","AC2","CP","NA"];
+  const n={Critical:0,Medium:0,Low:0}; idx.forEach(i=>n[DATA[i].prio]++);
+  const list=idx.filter(i=>{const t=DATA[i];
+    if(bf.prio!=="all"&&t.prio!==bf.prio) return false;
+    if(bf.open&&byK[cur[i][who]].s==="A") return false;
+    if(who==="m"&&!bf.b&&t.scope!=="Common") return false; return true});
+  const card=i=>{const t=DATA[i];
+    return `<details class="tc" data-i="${i}" ${openCards.has(i)?"open":""}>
+      <summary><span><span class="tid">${t.id}</span><span class="tname">${esc(t.topic)}</span>${who==="m"&&t.scope!=="Common"?'':""}${fidLine(t)}</span>
+        <span>${sel(i,who)}</span><span class="car"></span></summary>
+      <div class="xbody">${convSection(t,i,false)}<details class="sub annex"><summary>Full detail (annex)</summary>${annexBlock(t,who)}</details></div></details>`};
+  const cards=PRIOS.map(p=>{const g=list.filter(i=>DATA[i].prio===p); return g.length?`<div class="gh ${p}"><b>${p}</b>${g.length} topic${g.length!==1?"s":""}</div>`+g.map(card).join(""):""}).join("")
+    || '<div class="empty">No topics match this filter.</div>';
+  el.innerHTML=`
+  <section><h2 class="sec">${NAME[who]} at a glance</h2>
+    <div class="bhead" style="margin-top:18px">
+      <div class="panel bk"><h3>Weighted alignment</h3><div class="num">${Math.round(sc.w*100)}<small>%</small></div>
+        <div class="sub">${who==="m"?`16 topics`:""}</div>
+        <div class="stack">${order.filter(k=>cnt[k]).map(k=>`<div style="width:${cnt[k]/tot*100}%;background:var(--${k})" data-tip="${ST.find(x=>x.s===k).short}: ${cnt[k]} of ${tot}"></div>`).join("")}</div>
+        <div class="stleg">${order.filter(k=>cnt[k]).map(k=>stMark(ST.find(x=>x.s===k),`${cnt[k]} ${ST.find(x=>x.s===k).short.toLowerCase()}`)).join("")}</div></div>
+      <div class="panel"><h3>By priority</h3><div class="prio" id="bprio"></div>
+        <div class="ax" style="grid-template-columns:100px 1fr"><div></div><div><span>0%</span><span>50%</span><span>100%</span></div></div></div>
+    </div></section>
+  <section><h2 class="sec">${NAME[who]} topic by topic</h2>
+    <p class="lead">Expand a topic to see ${NAME[who]}'s initial position, IAG's proposal and ${NAME[who]}'s response for each key term. ${list.length} of ${idx.length} topics shown.</p>
+    <div class="toolbar"><div class="seg" id="bseg">${["all","Critical","Medium","Low"].map(p=>`<button class="${bf.prio===p?"on":""}" data-f="${p}">${p==="all"?"All":p}</button>`).join("")}</div>
+      <label><input type="checkbox" id="bOpen" ${bf.open?"checked":""}> Open points only</label>
+      ${who==="m"?`<label style="margin-left:14px"><input type="checkbox" id="bB" ${bf.b?"checked":""}> Include additional topics</label>`:""}</div>
+    <div class="cards">${cards}</div></section>`;
+  prioBars({n},el.querySelector("#bprio"),[[NAME[who],scA.p,COL[who]]]);
+  el.querySelectorAll("#bseg button").forEach(b=>b.onclick=()=>{bf.prio=b.dataset.f;renderBidder()});
+  el.querySelector("#bOpen").onchange=e=>{bf.open=e.target.checked;renderBidder()};
+  const bb=el.querySelector("#bB"); if(bb) bb.onchange=e=>{bf.b=e.target.checked;renderBidder()};
+  el.querySelectorAll("details.tc").forEach(d=>d.addEventListener("toggle",()=>{const i=+d.dataset.i; d.open?openCards.add(i):openCards.delete(i)}));
+  el.querySelectorAll("details.tc>summary").forEach(sm=>sm.addEventListener("click",e=>{if(e.target.closest("select"))e.preventDefault()}));
+  el.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{cur[+s.dataset.i][s.dataset.w]=s.value;all()}));
+}
+
+/* ---------- wiring ---------- */
+function all(){renderHero();renderPcards();renderRows();renderSummary(); if(view==="m"||view==="s") renderBidder()}
+function show(v,keep){
+  view=v; document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===v));
+  document.getElementById("view-summary").hidden=v!=="summary";
+  document.getElementById("view-overview").hidden=v!=="overview";
+  document.getElementById("view-bidder").hidden=!(v==="m"||v==="s");
+  if(!keep){openCards=new Set(); bf={prio:"all",open:false,b:true}}
+  all();
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>show(t.dataset.v));
+
+fseg.querySelectorAll("button").forEach(b=>b.onclick=()=>{fseg.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); filt=b.dataset.f; renderRows()});
+topics.addEventListener("change",e=>{const s=e.target.closest("select"); if(!s)return; const i=+s.dataset.i;
+  if(editOn){post({kind:"clause",topic:DATA[i].id,row_key:"m",value:{st:s.value}}); return}
+  cur[i][s.dataset.w]=s.value; all()});
+
+reset.onclick=()=>{cur=base.map(b=>({...b})); W={...W0}; setW(); all()};
+function setW(){wC.value=W.Critical; wM.value=W.Medium; wL.value=W.Low}
+[["wC","Critical"],["wM","Medium"],["wL","Low"]].forEach(([id,p])=>document.getElementById(id).oninput=e=>{const v=parseFloat(e.target.value); W[p]=isNaN(v)||v<0?0:v; all()});
+document.addEventListener("mousemove",e=>{const t=e.target.closest("[data-tip]");
+  if(t){tip.textContent=t.dataset.tip; tip.style.opacity=1; tip.style.left=Math.min(e.clientX+14,innerWidth-310)+"px"; tip.style.top=(e.clientY+14)+"px"} else tip.style.opacity=0});
+/* rich KPI tooltip */
+const ktip=document.createElement("div"); ktip.id="ktip"; ktip.setAttribute("role","tooltip"); document.body.appendChild(ktip);
+function showK(el){
+  const [tid,k]=el.dataset.kt.split("|"); const t=DATA.find(d=>d.id===tid);
+  const def=(EXPL.W[tid]||{})[k]; if(!def) return;
+  const f=(EXPL.F[tid]||{})[k];
+  ktip.innerHTML=`<div class="kh">${esc(k)}</div><div class="ks">${t.id} · ${esc(t.topic)}</div><p>${esc(def)}</p>
+    ${f?`<div class="kf"><b>FIDIC SB 2017${f.kind==="R"?" · related clause":""}:</b> ${esc(f.ref)}</div>`:""}`;
+  ktip.style.display="block";
+  const r=el.getBoundingClientRect(), w=ktip.offsetWidth, h=ktip.offsetHeight;
+  let x=Math.min(Math.max(8,r.left),innerWidth-w-8), y=r.bottom+4; if(y+h>innerHeight-8) y=Math.max(8,r.top-h-4);
+  ktip.style.left=x+"px"; ktip.style.top=y+"px"; ktip.classList.add("on");
+}
+let kHideT=null, kCur=null, kOver=false;
+function hideK(){clearTimeout(kHideT); kCur=null; ktip.classList.remove("on"); ktip.style.display="none"}
+function schedHide(){clearTimeout(kHideT); kHideT=setTimeout(()=>{if(!kOver) hideK()},250)}
+document.addEventListener("mouseover",e=>{
+  if(e.target.closest("#ktip")){kOver=true; clearTimeout(kHideT); return}
+  const el=e.target.closest(".kterm"); if(el){clearTimeout(kHideT); if(el!==kCur){kCur=el; showK(el)}}
+});
+document.addEventListener("mouseout",e=>{
+  const to=e.relatedTarget;
+  if(e.target.closest("#ktip")){ if(!to||!to.closest||!to.closest("#ktip")){kOver=false; if(!(to&&to.closest&&to.closest(".kterm")===kCur)) schedHide()} return }
+  const el=e.target.closest(".kterm"); if(el&&!(to&&(el.contains(to)||(to.closest&&to.closest("#ktip"))))) schedHide();
+});
+document.addEventListener("focusin",e=>{const el=e.target.closest(".kterm"); if(el){kCur=el; showK(el)}});
+document.addEventListener("focusout",e=>{if(e.target.closest(".kterm")&&!kOver) schedHide()});
+addEventListener("scroll",()=>{if(!kOver) hideK()},{passive:true});
+/* ---------- conversation tables + shared editing (v8) ---------- */
+const API="/api";
+const ROWS0=[
+  {key:"init",label:"Safran initial proposal",party:"m",type:"text",date:"",base:true},
+  {key:"iag",label:"IAG proposal",party:"i",type:"text",date:"",base:true},
+  {key:"resp",label:"Safran response",party:"m",type:"resp",date:"",base:true},
+  {key:"rev",label:"IAG Reviewed Proposal",party:"i",type:"text",date:"25 Nov 2026",base:true,unch:true}
+];
+const PARTY={m:"Safran",i:"IAG"};
+const RST=[["","No status"],["A","Accepted"],["AC1","Minor conditions"],["AC2","Material conditions"],["CP","Counter-proposal"],["NA","Not accepted"],["ND","Not addressed"]];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let EV=[], online=false, editOn=false, me=store.get("safran_editor")||"", saving=false, lastSync=null;
+const isDel=r=>!!(r.deleted||r.hidden);
+let ST8={cells:new Map(),rows:new Map(),clause:new Map(),hist:new Map(),undone:new Set()};
+
+const tkey=(kind,topic,row,col)=>`${kind}|${topic}|${row}|${col||""}`;
+const pv=s=>{try{return JSON.parse(s)}catch(e){return null}};
+function buildState(){
+  const s={cells:new Map(),rows:new Map(),clause:new Map(),hist:new Map(),undone:new Set()};
+  EV.forEach(e=>{const v=pv(e.value); if(v==null) return; const k=tkey(e.kind,e.topic,e.row_key,e.col_key);
+    if(!s.hist.has(k)) s.hist.set(k,[]); s.hist.get(k).push(e);
+    if(e.note&&e.note.startsWith("undo:")) s.undone.add(+e.note.slice(5));
+    if(e.kind==="cell") s.cells.set(k,{v,e});
+    else if(e.kind==="row"){const p=s.rows.get(`${e.topic}|${e.row_key}`); s.rows.set(`${e.topic}|${e.row_key}`,{...v,key:e.row_key,first:p?p.first:e.id,e})}
+    else if(e.kind==="clause") s.clause.set(e.topic,v.st);
+  });
+  ST8=s;
+  DATA.forEach((t,i)=>{const nb=ST8.clause.get(t.id)||t.mst; const sim=cur[i].m!==base[i].m; base[i].m=nb; if(!sim) cur[i].m=nb;});
+}
+function baseCell(x,rk){const m=x.m||{};
+  if(rk==="init") return {t:m.init||""}; if(rk==="iag") return {t:m.iag||""};
+  if(rk==="resp") return {t:m.resp||"",st:m.st||""}; if(rk==="rev") return {t:!m.rev||m.rev==="Unchanged"?"":m.rev};
+  return null;}
+function rowsFor(t){
+  const added=[...ST8.rows.values()].filter(r=>r.e.topic===t.id).sort((a,b)=>a.first-b.first).map(r=>({...r,type:"resp",base:false,unch:true}));
+  return [...ROWS0,...added].filter(r=>!isDel(r));
+}
+function cellVal(t,x,r){const c=ST8.cells.get(tkey("cell",t.id,r.key,x.k)); if(c) return c.v; return r.base?baseCell(x,r.key):(r.type==="resp"?{t:"",st:""}:{t:""});}
+function isEdited(t,x,r){return ST8.cells.has(tkey("cell",t.id,r.key,x.k))}
+/* latest response status per key term (drives the executive summary) */
+function kStatus(t,x){
+  let st=x.m?x.m.st:null;
+  rowsFor(t).filter(r=>r.type==="resp").forEach(r=>{const v=cellVal(t,x,r); if(v&&v.st) st=v.st});
+  return st;
+}
+const txt=v=>esc(v).replace(/\n/g,"<br>");
+function showVal(v,r){
+  if(r.type==="resp"){
+    if(!v.st) return v.t?txt(v.t):(r.base?'<span class="na">—<\/span>':'<span class="unch">No response<\/span>');
+    if(v.st==="A"){const extra=(v.t||"").replace(/^Accepted\s*/,"").replace(/^\((.*)\)$/,"$1"); return `<span class="ok"><b>✓<\/b>Accepted${extra?` <em>${txt(extra)}<\/em>`:""}<\/span>`}
+    const r2=(!v.t||v.t===KST[v.st]||v.t==="Not acceptable"||v.t==="Not addressed")?"":txt(v.t);
+    return `<span class="kst s-${v.st}"><i><\/i>${KST[v.st]}<\/span>${r2}`;
+  }
+  if(!v.t) return r.unch?'<span class="unch">Unchanged<\/span>':'<span class="na">—<\/span>';
+  if(v.t==="N/A") return '<span class="na">N/A<\/span>';
+  return r.unch?`<span class="newp">${txt(v.t)}<\/span>`:txt(v.t);
+}
+function convSection(t,i,withHead){
+  const cols=KPIS[t.id]||[]; if(!cols.length) return "";
+  const isH=x=>hl&&hl.i===i&&hl.k===x.k?" hl":"";
+  const head=withHead?`<div class="bt"><i class="d" style="background:var(--mds)"><\/i>Safran${stMark(byK[cur[i].m])}<span class="ref">Point ${esc(t.mref)}<\/span><\/div>`:"";
+  const rows=rowsFor(t).map(r=>{
+    const hid="";
+    const ctl=editOn&&!r.base?`<button class="rbtn" data-del="${t.id}|${r.key}">Delete row<\/button>`:"";
+    return `<tr class="cv p-${r.party}${r.type==="resp"?" resp":""}${hid}"><th><span class="who2"><i><\/i>${PARTY[r.party]}<\/span>${esc(r.label)}${r.date?`<small>${esc(r.date)}<\/small>`:""}${ctl}<\/th>${cols.map(x=>{
+      const v=cellVal(t,x,r), ed=editOn, nrc=r.base&&!isEdited(t,x,r)&&((x.nr&&r.key!=="rev")||(x.so&&r.key==="rev"));
+      const mark=editOn&&isEdited(t,x,r)?'<span class="edm" title="Edited — open to see history"><\/span>':"";
+      return `<td class="${isH(x)}${ed?" ed":""}${nrc?" off":""}"${ed?` tabindex="0" data-ed="${t.id}|${r.key}|${esc(x.k)}"`:""}>${mark}${nrc?"—":showVal(v,r)}<\/td>`}).join("")}<\/tr>`}).join("");
+  return `<div class="bsec">${head}<div class="kwrap"><table class="kt conv"><colgroup><col class="rh">${cols.map(()=>"<col>").join("")}<\/colgroup>
+    <thead><tr><th>Key term<\/th>${cols.map(x=>`<th class="${(isH(x)+(x.nr?" offh":"")).trim()}" data-k="${esc(x.k)}">${kTerm(t,x)}${x.nr?"<small>Not raised with Safran<\/small>":""}<\/th>`).join("")}<\/tr><\/thead>
+    <tbody>${rows}<\/tbody><\/table><\/div>
+    ${editOn?`<div class="addbar"><button class="addrow" data-add="${t.id}">+ Add row<\/button><\/div>`:""}
+    ${t.id==="T07"?payTable():""}<\/div>`;
+}
+
+/* ---------- API ---------- */
+async function load(force){
+  try{const r=await fetch(API+"/state",{cache:"no-store"}); if(!r.ok) throw 0; const j=await r.json(); EV=j.events||[]; online=true; lastSync=new Date();}
+  catch(e){online=false}
+  buildState(); setBar();
+  if(force||(!edpop.classList.contains("on")&&!addpop.classList.contains("on"))) all();
+}
+async function post(ev){
+  saving=true; setBar();
+  try{const r=await fetch(API+"/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...ev,author:me,value:JSON.stringify(ev.value)})});
+    if(!r.ok) throw new Error(await r.text()); saving=false; await load(true); return true;}
+  catch(e){saving=false; setBar("Not saved: "+(e.message||"connection error")); return false}
+}
+
+/* ---------- edit bar ---------- */
+const ebar=document.createElement("div"); ebar.className="ebar";
+document.querySelector("nav.tabs .wrap").appendChild(ebar);
+function setBar(err){
+  const tm=lastSync?lastSync.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"";
+  if(!online){ebar.innerHTML=`<span class="estat off" title="Editing works on the published page only">View only<\/span>`; return}
+  ebar.innerHTML=editOn?`<span class="estat ${err?"err":""}">${err?esc(err):saving?"Saving…":`Saved · ${esc(me)} · synced ${tm}`}<\/span>
+      <button class="eb" id="undoB">Undo my last change<\/button><button class="eb" id="histB">Change history<\/button><button class="eb on" id="editB">Done editing<\/button>`
+    :`<button class="eb" id="histB">Change history<\/button><button class="eb pri" id="editB">Edit mode<\/button>`;
+  ebar.querySelector("#editB").onclick=()=>{ if(editOn){editOn=false; closePops(); setBar(); all()} else askName()};
+  ebar.querySelector("#histB").onclick=openHist;
+  const u=ebar.querySelector("#undoB"); if(u) u.onclick=undoMine;
+}
+function askName(){
+  const m=document.createElement("div"); m.className="mback on"; m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="nmh">
+    <h3 id="nmh">Edit mode<\/h3><p>Changes are saved for everyone with the link and recorded in the change history with your name. Every change can be undone.<\/p>
+    <label>Your name<input id="nmI" maxlength="60" value="${esc(me)}" autocomplete="name"><\/label>
+    <div class="mact"><button class="eb" id="nmC">Cancel<\/button><button class="eb pri" id="nmO">Start editing<\/button><\/div><\/div>`;
+  document.body.appendChild(m); const inp=m.querySelector("#nmI"); inp.focus(); inp.select();
+  const ok=()=>{const v=inp.value.trim(); if(!v){inp.focus(); inp.classList.add("bad"); return} me=v; store.set("safran_editor",v); m.remove(); editOn=true; setBar(); all()};
+  m.querySelector("#nmO").onclick=ok; m.querySelector("#nmC").onclick=()=>m.remove();
+  inp.onkeydown=e=>{if(e.key==="Enter")ok(); if(e.key==="Escape")m.remove()};
+}
+
+/* ---------- cell editor ---------- */
+const edpop=document.createElement("div"); edpop.id="edpop"; edpop.setAttribute("role","dialog"); document.body.appendChild(edpop);
+const addpop=document.createElement("div"); addpop.id="addpop"; addpop.setAttribute("role","dialog"); document.body.appendChild(addpop);
+function closePops(){edpop.classList.remove("on"); addpop.classList.remove("on")}
+function place(pop,el){pop.style.display="block"; const r=el.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight;
+  let x=Math.min(Math.max(8,r.left),innerWidth-w-8), y=r.bottom+6; if(y+h>innerHeight-8) y=Math.max(8,r.top-h-6);
+  pop.style.left=x+"px"; pop.style.top=y+"px"; pop.style.display="";}
+const fmtTs=s=>{const d=new Date(s.replace(" ","T")+(s.endsWith("Z")?"":"Z")); return isNaN(d)?s:d.toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})};
+function vText(v,kind){ if(!v) return "—"; if(kind==="clause") return v.st; if(kind==="row") return isDel(v)?"Row deleted":"Row: "+v.label+(v.date?" ("+v.date+")":"");
+  const s=(v.st?(KST[v.st]||v.st)+(v.t?": ":""):"")+(v.t||""); return s||"Unchanged / empty";}
+function openEditor(td){
+  const [tid,rk,k]=td.dataset.ed.split("|"); const t=DATA.find(d=>d.id===tid), x=(KPIS[tid]||[]).find(y=>y.k===k), r=rowsFor(t).find(y=>y.key===rk);
+  if(!x||!r) return; const v=cellVal(t,x,r), key=tkey("cell",tid,rk,k), hist=(ST8.hist.get(key)||[]).slice().reverse(), orig=r.base?baseCell(x,rk):null;
+  edpop.innerHTML=`<div class="eh">${esc(k)}<span>${esc(t.id)} · ${PARTY[r.party]} · ${esc(r.label)}<\/span><\/div>
+    ${r.type==="resp"?`<label>Status<select id="eSt">${RST.map(([s,l])=>`<option value="${s}" ${s===(v.st||"")?"selected":""}>${l}<\/option>`).join("")}<\/select><\/label>`:""}
+    <label>${r.type==="resp"?"Comment":"Text"}<textarea id="eTx" rows="5">${esc(v.t||"")}<\/textarea><\/label>
+    ${r.unch?'<div class="hint">Leave empty to show "Unchanged".<\/div>':""}
+    <div class="mact"><button class="eb" id="eCa">Cancel<\/button><button class="eb pri" id="eSv">Save<\/button><\/div>
+    <details class="eh2" ${hist.length?"":"hidden"}><summary>History (${hist.length} change${hist.length!==1?"s":""})<\/summary><ul>
+      ${hist.map(e=>`<li><b>${esc(fmtTs(e.ts))}<\/b> · ${esc(e.author)}${e.note?` <em>(${esc(e.note.split(":")[0])})<\/em>`:""}<div>${esc(vText(pv(e.value)))}<\/div><button class="lnk" data-rv="${e.id}">Restore this version<\/button><\/li>`).join("")}
+      ${orig?`<li><b>Original<\/b> · v7 document<div>${esc(vText(orig))}<\/div><button class="lnk" data-rv="orig">Restore original<\/button><\/li>`:""}<\/ul><\/details>`;
+  edpop.classList.add("on"); place(edpop,td);
+  const ta=edpop.querySelector("#eTx"); ta.focus();
+  const save=async()=>{const nv={t:ta.value.trim()}; const s=edpop.querySelector("#eSt"); if(s) nv.st=s.value;
+    if(JSON.stringify(nv)===JSON.stringify({t:(v.t||"").trim(),...(s?{st:v.st||""}:{})})){closePops(); return}
+    edpop.querySelector("#eSv").disabled=true; if(await post({kind:"cell",topic:tid,row_key:rk,col_key:k,value:nv})) closePops(); else edpop.querySelector("#eSv").disabled=false};
+  edpop.querySelector("#eSv").onclick=save; edpop.querySelector("#eCa").onclick=closePops;
+  edpop.onkeydown=e=>{if(e.key==="Escape"){closePops(); td.focus()} if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)) save()};
+  edpop.querySelectorAll("[data-rv]").forEach(b=>b.onclick=async()=>{const id=b.dataset.rv;
+    const val=id==="orig"?orig:pv(EV.find(e=>e.id==id).value); if(await post({kind:"cell",topic:tid,row_key:rk,col_key:k,value:val,note:"restore:"+id})) closePops()});
+}
+function openAdd(btn){
+  const tid=btn.dataset.add, today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  addpop.innerHTML=`<div class="eh">Add response<span>${esc(tid)} · ${esc(DATA.find(d=>d.id===tid).topic)}<\/span><\/div>
+    <label>Who<select id="aP"><option value="m">Safran response<\/option><option value="i">IAG response<\/option><\/select><\/label>
+    <label>Date<input id="aD" maxlength="30" value="${esc(today)}"><\/label>
+    <div class="hint">The new row starts empty; then click each cell to set the status and add a comment.<\/div>
+    <div class="mact"><button class="eb" id="aC">Cancel<\/button><button class="eb pri" id="aO">Add row<\/button><\/div>`;
+  addpop.classList.add("on"); place(addpop,btn);
+  const P=addpop.querySelector("#aP"); P.focus();
+  addpop.querySelector("#aC").onclick=closePops;
+  addpop.onkeydown=e=>{if(e.key==="Escape")closePops()};
+  addpop.querySelector("#aO").onclick=async()=>{const rk="r"+Date.now().toString(36); addpop.querySelector("#aO").disabled=true;
+    if(await post({kind:"row",topic:tid,row_key:rk,value:{label:PARTY[P.value]+" response",party:P.value,type:"resp",date:addpop.querySelector("#aD").value.trim(),deleted:false}})) closePops();
+    else addpop.querySelector("#aO").disabled=false};
+}
+function confirmBox(msg,okTxt,fn){
+  const m=document.createElement("div"); m.className="mback on"; m.innerHTML=`<div class="mbox" role="alertdialog" aria-modal="true"><p>${msg}<\/p>
+    <div class="mact"><button class="eb" id="cC">Cancel<\/button><button class="eb pri" id="cO">${okTxt}<\/button><\/div><\/div>`;
+  document.body.appendChild(m); m.querySelector("#cO").focus();
+  m.querySelector("#cC").onclick=()=>m.remove(); m.querySelector("#cO").onclick=()=>{m.remove(); fn()};
+  m.onkeydown=e=>{if(e.key==="Escape")m.remove()};
+}
+function rowEv(tid,rk,deleted,note){const r=ST8.rows.get(`${tid}|${rk}`); const {label,party,type,date}=r; return post({kind:"row",topic:tid,row_key:rk,value:{label,party,type:type||"resp",date,deleted},note})}
+
+/* ---------- undo & history ---------- */
+function prevVal(e){
+  const h=ST8.hist.get(tkey(e.kind,e.topic,e.row_key,e.col_key))||[]; const before=h.filter(y=>y.id<e.id).pop(); if(before) return pv(before.value);
+  if(e.kind==="cell"){const t=DATA.find(d=>d.id===e.topic), x=(KPIS[e.topic]||[]).find(y=>y.k===e.col_key); const r=ROWS0.find(y=>y.key===e.row_key);
+    return r?baseCell(x,e.row_key):{t:"",...(ST8.rows.get(`${e.topic}|${e.row_key}`)?.type==="resp"?{st:""}:{})}}
+  if(e.kind==="clause") return {st:DATA.find(d=>d.id===e.topic).mst};
+  if(e.kind==="row"){const v=pv(e.value); delete v.hidden; return {...v,deleted:true}}
+  return null;
+}
+function describe(e){const t=DATA.find(d=>d.id===e.topic); let w=`${e.topic} · ${t?esc(t.topic):""}`;
+  if(e.kind==="cell"){const r=rowsFor(t).concat([...ST8.rows.values()].filter(y=>y.e.topic===e.topic)).find(y=>y.key===e.row_key); w+=` · <b>${esc(e.col_key)}<\/b> · ${esc(r?r.label:e.row_key)}`}
+  if(e.kind==="clause") w+=" · <b>Clause status<\/b>"; if(e.kind==="row") w+=" · <b>Row<\/b>"; return w}
+async function revert(e,note){return post({kind:e.kind,topic:e.topic,row_key:e.row_key,col_key:e.col_key,value:prevVal(e),note})}
+function undoMine(){
+  const c=EV.filter(e=>e.author===me&&!(e.note||"").startsWith("undo:")&&!ST8.undone.has(e.id)).pop();
+  if(!c){setBar("Nothing of yours to undo"); return}
+  confirmBox(`Undo your last change?<br><small>${describe(c)}: ${esc(vText(pv(c.value),c.kind))}<\/small>`,"Undo",()=>revert(c,"undo:"+c.id));
+}
+const hdr=document.createElement("aside"); hdr.id="hdraw"; hdr.setAttribute("aria-label","Change history"); document.body.appendChild(hdr);
+function openHist(){
+  const list=EV.slice().reverse();
+  hdr.innerHTML=`<div class="hh"><b>Change history<\/b><span>${list.length} change${list.length!==1?"s":""}<\/span><button class="eb" id="hX" aria-label="Close">Close<\/button><\/div>
+    <div class="hl">${list.length?list.map(e=>`<div class="hi"><div class="hm">${esc(fmtTs(e.ts))} · ${esc(e.author)}${e.note?` <em>${esc(e.note.split(":")[0])}<\/em>`:""}${ST8.undone.has(e.id)?' <em class="ud">undone<\/em>':""}<\/div>
+      <div class="hw">${describe(e)}<\/div><div class="hv">${e.kind==="row"&&(ST8.hist.get(tkey("row",e.topic,e.row_key,""))||[])[0]===e?"Row added: "+esc(pv(e.value).label)+(pv(e.value).date?" ("+esc(pv(e.value).date)+")":""):`<s>${esc(vText(prevVal(e),e.kind))}<\/s> → ${esc(vText(pv(e.value),e.kind))}`}<\/div>
+      ${editOn?`<button class="lnk" data-rvh="${e.id}">Revert this change<\/button>`:""}<\/div>`).join(""):'<p class="mute">No changes yet. The page shows the v7 document as published.<\/p>'}<\/div>`;
+  hdr.classList.add("on"); hdr.querySelector("#hX").onclick=()=>hdr.classList.remove("on");
+  hdr.querySelectorAll("[data-rvh]").forEach(b=>b.onclick=()=>{const e=EV.find(y=>y.id==b.dataset.rvh);
+    confirmBox(`Revert this change?<br><small>${describe(e)}<\/small>`,"Revert",async()=>{await revert(e,"revert:"+e.id); openHist()})});
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener("click",e=>{
+  const td=e.target.closest("td.ed"); if(td&&editOn&&!e.target.closest(".kterm")){e.preventDefault(); openEditor(td); return}
+  const a=e.target.closest("button.addrow"); if(a){e.preventDefault(); openAdd(a); return}
+  const h=e.target.closest("button[data-del]"); if(h){e.preventDefault(); const [tid,rk]=h.dataset.del.split("|"); const r=ST8.rows.get(tid+"|"+rk);
+    confirmBox(`Delete the row "${esc(r.label)}${r.date?" – "+esc(r.date):""}"?<br><small>It disappears for everyone. If needed, it can be restored from the Change history.<\/small>`,"Delete row",()=>rowEv(tid,rk,true,"delete")); return}
+  if(!e.target.closest("#edpop,#addpop,.mback")&&(edpop.classList.contains("on")||addpop.classList.contains("on"))) closePops();
+});
+document.addEventListener("keydown",e=>{const td=e.target.closest&&e.target.closest("td.ed"); if(td&&(e.key==="Enter"||e.key===" ")){e.preventDefault(); openEditor(td)}});
+setInterval(()=>{if(document.visibilityState==="visible"&&!saving) load()},20000);
+addEventListener("focus",()=>{if(!saving) load()});
+setBar(); load();
+
+setW(); renderScale(); all();
+requestAnimationFrame(()=>setTimeout(()=>{heroReady=true; renderHero()},120));
+</script>
+</body>
+</html>
